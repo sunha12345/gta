@@ -89,17 +89,17 @@
         </div>
     </div>
 
-    <!-- 게임 플레이 HUD 오버레이 -->
+    <!-- 메인 게임 HUD 레이어 -->
     <div class="hud-layer flex flex-col justify-between p-3 sm:p-4">
-        <!-- 상단 HUD 영역 -->
+        <!-- 상단 HUD 바 -->
         <div class="flex items-start justify-between gap-2">
-            <!-- 좌측 상단: 현금, 유예 타이머, 도주 시간, 속도계 -->
+            <!-- 좌측 상단: 현금, 도주 생존 시간, 속도 & 상태 알림 -->
             <div class="flex flex-col gap-2">
-                <div class="glass-card rounded-2xl px-3.5 py-2.5 text-white shadow-lg">
-                    <div class="flex items-center gap-3">
+                <div class="glass-card rounded-2xl px-3.5 py-2 text-white shadow-lg">
+                    <div class="flex items-center gap-3 sm:gap-4">
                         <div>
                             <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">보유 현금</div>
-                            <div id="hud-money" class="text-base sm:text-lg font-extrabold text-emerald-400">$500</div>
+                            <div id="hud-money" class="text-sm sm:text-base font-mono font-extrabold text-emerald-400">$500</div>
                         </div>
                         <div class="h-7 w-px bg-slate-700"></div>
                         <div>
@@ -164,7 +164,7 @@
             </div>
         </div>
 
-        <!-- 중앙 상태 표시 영역 (체포 게이지, 입소 절차 바, 수감 패널, 토스트 알림) -->
+        <!-- 중앙 상태 표시 영역 (토스트, 체포 게이지, 입소·출소 절차 바, 수감 패널) -->
         <div class="flex flex-col items-center gap-2.5 my-auto pointer-events-none">
             <!-- 토스트 메시지 -->
             <div id="toast-box" style="display: none;" class="glass-card rounded-2xl border-cyan-400 px-4 py-2.5 text-center shadow-2xl max-w-sm">
@@ -184,21 +184,24 @@
                 <div class="mt-1.5 text-[11px] text-rose-200/90 text-center">액셀(W) 또는 [E] 전술교란으로 포위망을 돌파하세요!</div>
             </div>
 
-            <!-- 6단계 교도소 압송 및 실제 입소 절차 진행 패널 -->
-            <div id="escort-bar" style="display: none;" class="rounded-2xl bg-slate-950/95 border-2 border-sky-400 px-5 py-3.5 text-white shadow-2xl max-w-md text-center">
-                <div id="escort-title" class="text-sm sm:text-base font-extrabold text-sky-300">👮 [1/7] 현장 체포 및 수갑 집행 중...</div>
-                <div id="escort-sub" class="text-xs text-slate-200 mt-1">수갑을 채운 뒤 일반 도로의 호송 순찰차로 연행합니다.</div>
+            <!-- 7단계 교도소 압송 및 실제 입소 / 5단계 출소 절차 진행 패널 -->
+            <div id="escort-bar" style="display: none;" class="rounded-2xl bg-slate-950/95 border-2 border-sky-400 px-5 py-3.5 text-white shadow-2xl w-80 sm:w-[440px] text-center">
+                <div id="escort-title" class="text-sm sm:text-base font-extrabold text-sky-300">👮 [1/7] 현장 체포 및 수갑·포승줄 결박 중...</div>
+                <div id="escort-sub" class="text-xs text-slate-200 mt-1">수갑과 포승줄로 결박한 뒤 일반 도로의 호송 순찰차로 연행합니다.</div>
+                <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800 border border-sky-400/40">
+                    <div id="escort-progress-fill" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-100" style="width: 0%;"></div>
+                </div>
             </div>
 
-            <!-- 제1수용동 수감 패널 (보석금 없음 - 형기 만료 시 자동 석방 및 수배 ★1 초기화) -->
+            <!-- 제1수용동 수감 패널 (보석금 없음 - 형기 만료 시 5단계 출소 절차 후 수배 ★1 초기화) -->
             <div id="jail-panel" style="display: none;" class="rounded-2xl bg-blue-950/95 border-2 border-sky-400 px-5 py-3.5 text-white shadow-2xl text-center max-w-sm">
-                <div class="text-sm sm:text-base font-extrabold text-sky-300">🔒 네온 시티 교도소 제1수용동 수감 중</div>
+                <div class="text-sm sm:text-base font-extrabold text-sky-300">🔒 네온 시티 교도소 제1수용동 102호 수감 중</div>
                 <div class="text-xs text-slate-200 mt-1">수용번호 <span class="font-bold text-amber-300">2048</span> · 대한민국 청색 수용자복 착용</div>
                 <div id="jail-timer-text" class="text-base font-mono font-extrabold text-amber-300 mt-1.5">남은 형기: 15.0s</div>
-                <div class="text-[11px] text-sky-200/85 mt-1">이중 강철 철창 폐쇄 완료 · 형기 만료 시 자동 석방되며 수배 레벨이 ★1로 초기화됩니다.</div>
+                <div class="text-[11px] text-sky-200/85 mt-1">단겹 감방 방문 및 복도 3중 보안 철창 시건 완료 · 형기 만료 시 직접 걸어 출소합니다.</div>
             </div>
 
-            <!-- 도보 차량 탑승 / 환복 프롬프트 -->
+            <!-- 도보 차량 탑승 프롬프트 -->
             <div id="action-prompt" style="display: none;" class="glass-card rounded-xl border-emerald-400 px-4 py-1.5 text-xs font-extrabold text-emerald-300 shadow-lg">
                 [F] 키를 눌러 차량 탑승
             </div>
@@ -215,7 +218,7 @@
             <!-- 데스크톱 하단 단축키 바 -->
             <div class="hidden sm:flex mx-auto glass-card rounded-2xl px-4 py-2 text-xs text-slate-200 items-center gap-4 shadow-lg">
                 <span><strong class="text-cyan-300">WASD / 방향키</strong> 운전 · 이동</span>
-                <span><strong class="text-cyan-300">Space</strong> 드리프트 · 점프</span>
+                <span><strong class="text-cyan-300">Space</strong> 브레이크 · 드리프트</span>
                 <span><strong class="text-cyan-300">F</strong> 차량 탑승/하차</span>
                 <span><strong class="text-amber-300">E</strong> EMP 전술교란</span>
                 <span><strong class="text-cyan-300">마우스 드래그</strong> 시점 회전</span>
@@ -224,7 +227,7 @@
             <!-- 모바일/터치 우측 가속/감속/탑승 버튼 -->
             <div class="hud-interactive flex sm:hidden items-end gap-2">
                 <button type="button" id="touch-enter" class="px-3 h-12 rounded-2xl bg-emerald-600/90 active:bg-emerald-500 text-white text-xs font-extrabold shadow-lg">탑승/하차</button>
-                <button type="button" id="touch-brake" class="w-13 h-14 px-3 rounded-2xl bg-rose-600/90 active:bg-rose-500 text-white text-xs font-extrabold shadow-lg">브레이크</button>
+                <button type="button" id="touch-brake" class="px-3 h-14 rounded-2xl bg-rose-600/90 active:bg-rose-500 text-white text-xs font-extrabold shadow-lg">브레이크</button>
                 <button type="button" id="touch-gas" class="w-14 h-16 rounded-2xl bg-cyan-500/90 active:bg-cyan-400 text-slate-950 text-sm font-extrabold shadow-lg">액셀</button>
             </div>
         </div>
@@ -253,11 +256,11 @@
                     </ul>
                 </div>
                 <div class="rounded-2xl bg-slate-800/80 border border-slate-700 p-3">
-                    <div class="font-bold text-sky-300">🔒 실제 교도소 신입 입소 절차</div>
+                    <div class="font-bold text-sky-300">🔒 실제 교도소 수용 절차</div>
                     <ul class="mt-1 space-y-0.5 text-slate-300 text-[11px]">
-                        <li>• 교도관 인계 · 영치품 보관(2048번)</li>
-                        <li>• 정면·측면 머그샷 & 환복실 죄수복 착용</li>
-                        <li>• 보안검색대 통과 & 이중 철창 수감</li>
+                        <li>• 체포 시 포승줄 결박 · 영치품 보관</li>
+                        <li>• 복도 3중 보안 철창 & 단겹 감방 수감</li>
+                        <li>• 만기 출소 시 직접 걸어 나와 차량 탑승</li>
                     </ul>
                 </div>
             </div>
@@ -300,6 +303,9 @@
             profileShotTaken: false,
             isJailed: false,
             jailTimer: 0,
+            isReleasing: false,
+            releaseStage: 0,
+            releaseTimer: 0,
             cameraMode: 0, // 0: 3인칭 근접, 1: 3인칭 와이드, 2: 탑다운
             cameraYaw: 0,
             cameraPitch: 0.24,
@@ -323,288 +329,249 @@
             cellX: -200,
             cellZ: -215.5,
             gateMesh: null,
-            outerGateMesh: null,
+            corridorGates: [],
             belongingsBoxMesh: null,
             detectorLedMat: null,
             clerkMesh: null,
-            gatesTargetOpen: false,
             gateCollider: { minX: -206.8, maxX: -193.2, minZ: -209.2, maxZ: -207.0, height: 5.4 },
-            lockerPos: new THREE.Vector3(-192.5, 0, -175.5)
+            lockerPos: new THREE.Vector3(-186, 0, -176)
         };
 
         const PoliceTactics = {
             escalationTimer: 0,
             empCooldown: 0,
             empActiveTimer: 0,
-            roadblockCooldown: 14,
-            activeRoadblock: null,
-            tirePunctureTimer: 0
+            tirePunctureTimer: 0,
+            roadblockCooldown: 10.0,
+            activeRoadblock: null
         };
 
         /**
          * ============================================================================
-         * 2. Web Audio API 신스 사운드 매니저 (외부 오디오 파일 없음)
+         * 2. Web Audio API 프로시저럴 사운드 & 경찰 사이렌 매니저
          * ============================================================================
          */
         class SoundManager {
             constructor() {
                 this.ctx = null;
                 this.muted = false;
+                this.sirenPhase = 0;
                 this.sirenTimer = 0;
-                this.sirenHigh = false;
             }
+
             init() {
-                if (!this.ctx) {
+                if (this.ctx) return;
+                try {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (AudioCtx) this.ctx = new AudioCtx();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume().catch(() => {});
+                } catch (e) {
+                    console.warn('AudioContext 초기화 건너뜀:', e);
                 }
             }
+
             toggleMute() {
                 this.muted = !this.muted;
                 return this.muted;
             }
-            playTone(freq, duration = 0.15, type = 'sine', vol = 0.06) {
+
+            playTone(freq, duration = 0.15, type = 'sine', volume = 0.08) {
                 if (this.muted || !this.ctx) return;
                 try {
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
                     osc.type = type;
                     osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(volume, this.ctx.currentTime);
                     gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
                     osc.connect(gain);
                     gain.connect(this.ctx.destination);
                     osc.start();
                     osc.stop(this.ctx.currentTime + duration);
-                } catch (e) {}
+                } catch (e) {
+                    // 오디오 정책 제한 시 무시
+                }
             }
+
             updateSiren(dt, active) {
                 if (!active || this.muted || !this.ctx || GameState.policeGraceTimer > 0) return;
                 this.sirenTimer += dt;
-                if (this.sirenTimer >= 0.42) {
+                if (this.sirenTimer >= 0.45) {
                     this.sirenTimer = 0;
-                    this.sirenHigh = !this.sirenHigh;
-                    this.playTone(this.sirenHigh ? 780 : 580, 0.36, 'triangle', 0.025);
+                    this.sirenPhase = 1 - this.sirenPhase;
+                    this.playTone(this.sirenPhase === 0 ? 640 : 820, 0.38, 'triangle', 0.025);
                 }
             }
         }
+
         const soundManager = new SoundManager();
 
         /**
          * ============================================================================
-         * 3. Three.js 씬, 카메라, 렌더러 및 스카이 돔 초기화
+         * 3. Three.js 씬, 카메라, 조명 및 반응형 리사이즈 초기화
          * ============================================================================
          */
-        const canvas = document.getElementById('game-canvas');
-        let scene, camera, renderer, ambientLight, hemiLight, dirLight, skyDomeMesh;
+        let scene, camera, renderer, dirLight, hemiLight;
+        const canvasEl = document.getElementById('game-canvas');
 
         function getViewportSize() {
-            const w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 800);
-            const h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 600);
+            const w = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, 320);
+            const h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, 240);
             return { w, h };
         }
 
-        function createGradientSkyDome(topHex, midHex, bottomHex) {
-            const geo = new THREE.SphereGeometry(780, 32, 20);
-            const posAttr = geo.attributes.position;
-            const colors = [];
-            const cTop = new THREE.Color(topHex);
-            const cMid = new THREE.Color(midHex);
-            const cBot = new THREE.Color(bottomHex);
-            const tmp = new THREE.Color();
-
-            for (let i = 0; i < posAttr.count; i++) {
-                const y = posAttr.getY(i);
-                const t = THREE.MathUtils.clamp((y + 120) / 780, 0, 1);
-                if (t < 0.35) {
-                    tmp.lerpColors(cBot, cMid, t / 0.35);
-                } else {
-                    tmp.lerpColors(cMid, cTop, (t - 0.35) / 0.65);
-                }
-                colors.push(tmp.r, tmp.g, tmp.b);
-            }
-            geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-            const mat = new THREE.MeshBasicMaterial({
-                vertexColors: true,
-                side: THREE.BackSide,
-                depthWrite: false,
-                fog: false
-            });
-            return new THREE.Mesh(geo, mat);
+        function handleResize() {
+            if (!renderer || !camera) return;
+            const { w, h } = getViewportSize();
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
         }
 
-        try {
-            if (!window.THREE) {
-                throw new Error('Three.js 라이브러리를 불러오지 못했습니다.');
+        function initThreeJS() {
+            if (typeof THREE === 'undefined') {
+                const errBanner = document.getElementById('error-banner');
+                const errMsg = document.getElementById('error-message');
+                if (errBanner && errMsg) {
+                    errMsg.textContent = 'Three.js 3D 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.';
+                    errBanner.style.display = 'flex';
+                }
+                return false;
             }
+
             scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0x0b132b, 0.0022);
+            scene.background = new THREE.Color(0x070d1f);
+            scene.fog = new THREE.FogExp2(0x070d1f, 0.0024);
 
-            const initSize = getViewportSize();
-            camera = new THREE.PerspectiveCamera(60, initSize.w / initSize.h, 0.5, 950);
-            camera.position.set(-160, 8, -22);
+            const { w, h } = getViewportSize();
+            camera = new THREE.PerspectiveCamera(60, w / h, 0.3, 900);
+            camera.position.set(-160, 12, 138);
 
-            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+            renderer = new THREE.WebGLRenderer({
+                canvas: canvasEl,
+                antialias: true,
+                powerPreference: 'high-performance'
+            });
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-            renderer.setSize(initSize.w, initSize.h, false);
+            renderer.setSize(w, h, false);
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.15;
 
-            skyDomeMesh = createGradientSkyDome(0x05091a, 0x132247, 0x1e3a5f);
-            scene.add(skyDomeMesh);
-
-            ambientLight = new THREE.AmbientLight(0x8fa8d6, 0.72);
-            scene.add(ambientLight);
-
-            hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x1e293b, 0.65);
+            hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x1e293b, 0.85);
             scene.add(hemiLight);
 
             dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.15);
-            dirLight.position.set(140, 220, 120);
+            dirLight.position.set(120, 210, 140);
             dirLight.castShadow = true;
             dirLight.shadow.mapSize.width = 2048;
             dirLight.shadow.mapSize.height = 2048;
-            dirLight.shadow.camera.near = 20;
-            dirLight.shadow.camera.far = 620;
-            const d = 260;
+            dirLight.shadow.camera.near = 10;
+            dirLight.shadow.camera.far = 520;
+            const d = 240;
             dirLight.shadow.camera.left = -d;
             dirLight.shadow.camera.right = d;
             dirLight.shadow.camera.top = d;
             dirLight.shadow.camera.bottom = -d;
             scene.add(dirLight);
-        } catch (err) {
-            const eb = document.getElementById('error-banner');
-            const em = document.getElementById('error-message');
-            if (eb && em) {
-                em.textContent = err.message;
-                eb.style.display = 'flex';
+
+            window.addEventListener('resize', handleResize);
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => handleResize());
+                ro.observe(document.body);
             }
+            return true;
         }
 
-        function applyTimeOfDayPreset() {
-            if (!scene || !skyDomeMesh) return;
-            scene.remove(skyDomeMesh);
-            if (GameState.timeOfDay === 0) {
-                // 네온 나이트
-                skyDomeMesh = createGradientSkyDome(0x040816, 0x102044, 0x1d3557);
-                scene.fog.color.setHex(0x0b132b);
-                ambientLight.color.setHex(0x8fa8d6);
-                ambientLight.intensity = 0.78;
-                dirLight.color.setHex(0xcbd5e1);
-                dirLight.intensity = 1.05;
-                document.getElementById('btn-time').textContent = '🌙 네온 나이트';
-            } else if (GameState.timeOfDay === 1) {
-                // 골든 선셋
-                skyDomeMesh = createGradientSkyDome(0x1e1b4b, 0x9d174d, 0xf97316);
-                scene.fog.color.setHex(0x4c1d3d);
-                ambientLight.color.setHex(0xfdba74);
-                ambientLight.intensity = 0.85;
-                dirLight.color.setHex(0xfed7aa);
-                dirLight.intensity = 1.35;
-                document.getElementById('btn-time').textContent = '🌅 골든 선셋';
+        function setTimeOfDay(mode) {
+            GameState.timeOfDay = mode;
+            const btn = document.getElementById('btn-time');
+            if (mode === 0) {
+                scene.background.setHex(0x070d1f);
+                scene.fog.color.setHex(0x070d1f);
+                hemiLight.color.setHex(0x7dd3fc);
+                hemiLight.intensity = 0.85;
+                dirLight.color.setHex(0xe0f2fe);
+                dirLight.intensity = 1.15;
+                if (btn) btn.textContent = '🌙 네온 나이트';
+            } else if (mode === 1) {
+                scene.background.setHex(0x2d1636);
+                scene.fog.color.setHex(0x2d1636);
+                hemiLight.color.setHex(0xfdba74);
+                hemiLight.intensity = 0.95;
+                dirLight.color.setHex(0xfb923c);
+                dirLight.intensity = 1.3;
+                if (btn) btn.textContent = '🌅 골든 선셋';
             } else {
-                // 맑은 낮
-                skyDomeMesh = createGradientSkyDome(0x0284c7, 0x38bdf8, 0xbae6fd);
+                scene.background.setHex(0x38bdf8);
                 scene.fog.color.setHex(0x7dd3fc);
-                ambientLight.color.setHex(0xffffff);
-                ambientLight.intensity = 0.95;
-                dirLight.color.setHex(0xffffff);
+                hemiLight.color.setHex(0xffffff);
+                hemiLight.intensity = 1.1;
+                dirLight.color.setHex(0xfef9c3);
                 dirLight.intensity = 1.45;
-                document.getElementById('btn-time').textContent = '☀️ 맑은 낮';
+                if (btn) btn.textContent = '☀️ 맑은 낮';
             }
-            scene.add(skyDomeMesh);
         }
 
         /**
          * ============================================================================
-         * 4. 프로시저럴 캔버스 텍스처 생성기
+         * 4. 프로시저럴 캔버스 텍스처 생성기 (도로, 빌딩, 한국 청색 수용자복, 신장측정표)
          * ============================================================================
          */
         const TextureGenerator = {
-            createRoadTexture(horizontal = false) {
+            createRoadTexture(isVertical = true) {
                 const c = document.createElement('canvas');
                 c.width = 256;
                 c.height = 256;
                 const ctx = c.getContext('2d');
-
                 ctx.fillStyle = '#1e293b';
                 ctx.fillRect(0, 0, 256, 256);
 
-                if (!horizontal) {
-                    // 남북 세로 도로
-                    ctx.fillStyle = '#94a3b8';
-                    ctx.fillRect(10, 0, 6, 256);
-                    ctx.fillRect(240, 0, 6, 256);
-
+                if (isVertical) {
+                    // 좌우 백색 차선 외곽선
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(14, 0, 6, 256);
+                    ctx.fillRect(236, 0, 6, 256);
+                    // 중앙 황색 점선
                     ctx.fillStyle = '#facc15';
-                    for (let y = 12; y < 256; y += 44) {
-                        ctx.fillRect(125, y, 6, 24);
+                    for (let y = 12; y < 256; y += 48) {
+                        ctx.fillRect(125, y, 6, 26);
                     }
                 } else {
-                    // 동서 가로 도로
-                    ctx.fillStyle = '#94a3b8';
-                    ctx.fillRect(0, 10, 256, 6);
-                    ctx.fillRect(0, 240, 256, 6);
-
+                    // 상하 백색 차선 외곽선
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(0, 14, 256, 6);
+                    ctx.fillRect(0, 236, 256, 6);
+                    // 중앙 황색 점선
                     ctx.fillStyle = '#facc15';
-                    for (let x = 12; x < 256; x += 44) {
-                        ctx.fillRect(x, 125, 24, 6);
+                    for (let x = 12; x < 256; x += 48) {
+                        ctx.fillRect(x, 125, 26, 6);
                     }
                 }
 
                 const tex = new THREE.CanvasTexture(c);
                 tex.wrapS = THREE.RepeatWrapping;
                 tex.wrapT = THREE.RepeatWrapping;
-                tex.needsUpdate = true;
                 return tex;
             },
 
-            createIntersectionTexture() {
-                const c = document.createElement('canvas');
-                c.width = 256;
-                c.height = 256;
-                const ctx = c.getContext('2d');
-
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(0, 0, 256, 256);
-
-                ctx.fillStyle = '#e2e8f0';
-                for (let i = 26; i <= 216; i += 26) {
-                    ctx.fillRect(i, 10, 14, 24);
-                    ctx.fillRect(i, 222, 14, 24);
-                    ctx.fillRect(10, i, 24, 14);
-                    ctx.fillRect(222, i, 24, 14);
-                }
-                const tex = new THREE.CanvasTexture(c);
-                tex.needsUpdate = true;
-                return tex;
-            },
-
-            createBuildingTexture(baseHex, neonHex) {
+            createBuildingTexture(accentHex = '#38bdf8') {
                 const c = document.createElement('canvas');
                 c.width = 128;
                 c.height = 256;
                 const ctx = c.getContext('2d');
-
-                ctx.fillStyle = baseHex;
+                ctx.fillStyle = '#0f172a';
                 ctx.fillRect(0, 0, 128, 256);
 
                 for (let y = 14; y < 244; y += 22) {
-                    for (let x = 12; x < 116; x += 22) {
-                        const lit = ((x * 7 + y * 13) % 5) !== 0;
-                        ctx.fillStyle = lit ? neonHex : '#0f172a';
-                        ctx.fillRect(x, y, 13, 13);
+                    for (let x = 12; x < 116; x += 24) {
+                        const lit = Math.random() > 0.32;
+                        ctx.fillStyle = lit ? accentHex : '#1e293b';
+                        ctx.fillRect(x, y, 14, 12);
                     }
                 }
                 const tex = new THREE.CanvasTexture(c);
                 tex.wrapS = THREE.RepeatWrapping;
                 tex.wrapT = THREE.RepeatWrapping;
-                tex.needsUpdate = true;
                 return tex;
             },
 
@@ -613,30 +580,22 @@
                 c.width = 128;
                 c.height = 128;
                 const ctx = c.getContext('2d');
-
-                // 대한민국 교도소 수용자복 청색 바탕
+                // 대한민국 교정시설 청색 수용자복 색상
                 ctx.fillStyle = '#2563eb';
                 ctx.fillRect(0, 0, 128, 128);
-
                 // 단추 여밈선
                 ctx.fillStyle = '#1d4ed8';
                 ctx.fillRect(61, 0, 6, 128);
-
                 // 왼쪽 가슴 수용번호 흰색 명찰 (2048)
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(16, 28, 40, 22);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(74, 28, 42, 22);
                 ctx.strokeStyle = '#0f172a';
                 ctx.lineWidth = 2;
-                ctx.strokeRect(16, 28, 40, 22);
-
+                ctx.strokeRect(74, 28, 42, 22);
                 ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 13px monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText('2048', 36, 44);
-
-                const tex = new THREE.CanvasTexture(c);
-                tex.needsUpdate = true;
-                return tex;
+                ctx.font = 'bold 14px monospace';
+                ctx.fillText('2048', 78, 44);
+                return new THREE.CanvasTexture(c);
             },
 
             createHeightChartTexture() {
@@ -644,309 +603,211 @@
                 c.width = 256;
                 c.height = 256;
                 const ctx = c.getContext('2d');
-
-                ctx.fillStyle = '#f8fafc';
+                ctx.fillStyle = '#f1f5f9';
                 ctx.fillRect(0, 0, 256, 256);
-
                 ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 15px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('네온 시티 교도소 수용기록부', 128, 24);
+                ctx.font = 'bold 16px sans-serif';
+                ctx.fillText('네온 시티 교도소 수용기록', 26, 26);
                 ctx.font = 'bold 13px monospace';
-                ctx.fillText('INMATE NO. 2048', 128, 44);
-
-                ctx.strokeStyle = '#334155';
-                ctx.lineWidth = 2;
-                ctx.font = 'bold 12px monospace';
-                ctx.textAlign = 'left';
-
-                for (let cm = 140; cm <= 190; cm += 10) {
-                    const y = 235 - (cm - 140) * 3.4;
-                    ctx.beginPath();
-                    ctx.moveTo(24, y);
-                    ctx.lineTo(232, y);
-                    ctx.stroke();
-                    ctx.fillText(`${cm} cm`, 28, y - 4);
+                for (let i = 0; i <= 6; i++) {
+                    const y = 48 + i * 30;
+                    const cm = 190 - i * 10;
+                    ctx.fillRect(20, y, 216, 2);
+                    ctx.fillText(`${cm}cm`, 24, y - 4);
                 }
-
-                const tex = new THREE.CanvasTexture(c);
-                tex.needsUpdate = true;
-                return tex;
-            },
-
-            createSignTexture(mainText, subText, bgColor = '#0f172a', borderColor = '#38bdf8', textColor = '#f8fafc') {
-                const c = document.createElement('canvas');
-                c.width = 512;
-                c.height = 128;
-                const ctx = c.getContext('2d');
-
-                ctx.fillStyle = bgColor;
-                ctx.fillRect(0, 0, 512, 128);
-
-                ctx.strokeStyle = borderColor;
-                ctx.lineWidth = 6;
-                ctx.strokeRect(6, 6, 500, 116);
-
-                ctx.fillStyle = textColor;
-                ctx.font = 'bold 34px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(mainText, 256, 58);
-
-                ctx.fillStyle = borderColor;
-                ctx.font = 'bold 18px monospace';
-                ctx.fillText(subText, 256, 98);
-
-                const tex = new THREE.CanvasTexture(c);
-                tex.needsUpdate = true;
-                return tex;
+                return new THREE.CanvasTexture(c);
             }
         };
 
         /**
          * ============================================================================
-         * 5. 월드 장애물, 충돌 해결기 및 도시 / 교도소 건축
+         * 5. 도시, 도로망, 충돌 장애물 및 실제 교도소 건축물 생성
          * ============================================================================
          */
-        const boxObstacles = [];
+        const obstacles = [];
+        const speedCameras = [];
         const hydrants = [];
         const barricades = [];
-        const speedCameras = [];
 
-        function addBoxObstacle(cx, cy, cz, w, h, d, material, castShadow = true) {
-            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-            mesh.position.set(cx, cy, cz);
-            mesh.castShadow = castShadow;
+        function addBoxObstacle(x, y, z, w, h, d, mat, registerCollider = true) {
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
             mesh.receiveShadow = true;
             scene.add(mesh);
 
-            boxObstacles.push({
-                minX: cx - w / 2,
-                maxX: cx + w / 2,
-                minZ: cz - d / 2,
-                maxZ: cz + d / 2,
-                height: h
-            });
+            if (registerCollider) {
+                obstacles.push({
+                    minX: x - w / 2,
+                    maxX: x + w / 2,
+                    minZ: z - d / 2,
+                    maxZ: z + d / 2,
+                    height: y + h / 2
+                });
+            }
             return mesh;
         }
 
-        function resolveCircleAABB(pos, radius, box) {
-            const closestX = THREE.MathUtils.clamp(pos.x, box.minX, box.maxX);
-            const closestZ = THREE.MathUtils.clamp(pos.z, box.minZ, box.maxZ);
-            const dx = pos.x - closestX;
-            const dz = pos.z - closestZ;
-            const distSq = dx * dx + dz * dz;
-
-            if (distSq < radius * radius) {
-                const dist = Math.sqrt(distSq);
-                if (dist > 0.0001) {
-                    const overlap = radius - dist;
-                    pos.x += (dx / dist) * overlap;
-                    pos.z += (dz / dist) * overlap;
-                } else {
-                    // 중심이 박스 내부에 갇힌 경우 가장 가까운 외벽 방향으로 밀어냄
-                    const penLeft = Math.abs(pos.x - box.minX);
-                    const penRight = Math.abs(box.maxX - pos.x);
-                    const penTop = Math.abs(pos.z - box.minZ);
-                    const penBottom = Math.abs(box.maxZ - pos.z);
-                    const minPen = Math.min(penLeft, penRight, penTop, penBottom);
-                    if (minPen === penLeft) pos.x = box.minX - radius;
-                    else if (minPen === penRight) pos.x = box.maxX + radius;
-                    else if (minPen === penTop) pos.z = box.minZ - radius;
-                    else pos.z = box.maxZ + radius;
-                }
-                return true;
-            }
-            return false;
-        }
-
         function resolveCircleObstacleCollision(pos, radius) {
-            let collided = false;
-            for (let i = 0; i < boxObstacles.length; i++) {
-                if (resolveCircleAABB(pos, radius, boxObstacles[i])) {
-                    collided = true;
+            // 비수감 상태 플레이어나 일반 객체는 닫힌 철창문 통과 불가, 수감 상태 플레이어는 감방 내부 경계 엄격 고정
+            const activeColliders = [...obstacles];
+            if (!GameState.isEscorting && !GameState.isReleasing) {
+                activeColliders.push(PrisonWorld.gateCollider);
+            }
+
+            for (const box of activeColliders) {
+                const closestX = THREE.MathUtils.clamp(pos.x, box.minX, box.maxX);
+                const closestZ = THREE.MathUtils.clamp(pos.z, box.minZ, box.maxZ);
+                const dx = pos.x - closestX;
+                const dz = pos.z - closestZ;
+                const distSq = dx * dx + dz * dz;
+
+                if (distSq < radius * radius) {
+                    const dist = Math.sqrt(distSq);
+                    if (dist > 0.0001) {
+                        const overlap = radius - dist;
+                        pos.x += (dx / dist) * overlap;
+                        pos.z += (dz / dist) * overlap;
+                    } else {
+                        const penLeft = Math.abs(pos.x - box.minX);
+                        const penRight = Math.abs(box.maxX - pos.x);
+                        const penTop = Math.abs(pos.z - box.minZ);
+                        const penBottom = Math.abs(box.maxZ - pos.z);
+                        const minPen = Math.min(penLeft, penRight, penTop, penBottom);
+                        if (minPen === penLeft) pos.x = box.minX - radius;
+                        else if (minPen === penRight) pos.x = box.maxX + radius;
+                        else if (minPen === penTop) pos.z = box.minZ - radius;
+                        else pos.z = box.maxZ + radius;
+                    }
                 }
             }
-            // 수감 상태이거나 감방 철창이 닫혀 있을 때 다중 철창 충돌 판정
+
+            // 수감 중일 때 감옥 내부 좌표 이중 잠금 (철창 비비기 탈출 원천 차단)
             if (GameState.isJailed) {
-                if (resolveCircleAABB(pos, radius, PrisonWorld.gateCollider)) {
-                    collided = true;
-                }
-                // 이중 안전 경계 고정: 철창 모서리에 비벼도 감옥 내부 좌표를 절대 벗어나지 못함
                 pos.x = THREE.MathUtils.clamp(pos.x, -205.2, -194.8);
-                pos.z = THREE.MathUtils.clamp(pos.z, -219.8, -209.6);
+                pos.z = THREE.MathUtils.clamp(pos.z, -220.0, -209.6);
             }
-            return collided;
         }
 
-        function buildCityWorld() {
-            // 1. 기본 지반 & 보도
+        function buildCityEnvironment() {
+            // 기본 도시 지반
             const ground = new THREE.Mesh(
-                new THREE.PlaneGeometry(640, 640),
+                new THREE.PlaneGeometry(660, 660),
                 new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
             );
             ground.rotation.x = -Math.PI / 2;
             ground.receiveShadow = true;
             scene.add(ground);
 
-            // 2. 세로 도로 (X축 좌표 기준)
-            const vRoadTex = TextureGenerator.createRoadTexture(false);
-            vRoadTex.repeat.set(1, 35);
-            const vRoadMat = new THREE.MeshStandardMaterial({
-                map: vRoadTex,
-                roughness: 0.8,
-                polygonOffset: true,
-                polygonOffsetFactor: -1
-            });
-            roadCoords.forEach(rx => {
+            const vRoadTex = TextureGenerator.createRoadTexture(true);
+            vRoadTex.repeat.set(1, 34);
+            const hRoadTex = TextureGenerator.createRoadTexture(false);
+            hRoadTex.repeat.set(34, 1);
+
+            const vRoadMat = new THREE.MeshStandardMaterial({ map: vRoadTex, roughness: 0.8 });
+            const hRoadMat = new THREE.MeshStandardMaterial({ map: hRoadTex, roughness: 0.8 });
+            const interMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+
+            // 남북 세로 도로
+            roadCoords.forEach(x => {
                 const road = new THREE.Mesh(new THREE.PlaneGeometry(GAME_CONFIG.ROAD_WIDTH, 560), vRoadMat);
                 road.rotation.x = -Math.PI / 2;
-                road.position.set(rx, 0.04, 0);
+                road.position.set(x, 0.03, 0);
                 road.receiveShadow = true;
                 scene.add(road);
             });
 
-            // 3. 가로 도로 (Z축 좌표 기준)
-            const hRoadTex = TextureGenerator.createRoadTexture(true);
-            hRoadTex.repeat.set(35, 1);
-            const hRoadMat = new THREE.MeshStandardMaterial({
-                map: hRoadTex,
-                roughness: 0.8,
-                polygonOffset: true,
-                polygonOffsetFactor: -2
-            });
-            roadCoords.forEach(rz => {
+            // 동서 가로 도로
+            roadCoords.forEach(z => {
                 const road = new THREE.Mesh(new THREE.PlaneGeometry(560, GAME_CONFIG.ROAD_WIDTH), hRoadMat);
                 road.rotation.x = -Math.PI / 2;
-                road.position.set(0, 0.06, rz);
+                road.position.set(0, 0.04, z);
                 road.receiveShadow = true;
                 scene.add(road);
             });
 
-            // 4. 교차로 횡단보도
-            const crossTex = TextureGenerator.createIntersectionTexture();
-            const crossMat = new THREE.MeshStandardMaterial({
-                map: crossTex,
-                roughness: 0.8,
-                polygonOffset: true,
-                polygonOffsetFactor: -3
-            });
-            roadCoords.forEach(rx => {
-                roadCoords.forEach(rz => {
-                    const cross = new THREE.Mesh(new THREE.PlaneGeometry(GAME_CONFIG.ROAD_WIDTH, GAME_CONFIG.ROAD_WIDTH), crossMat);
-                    cross.rotation.x = -Math.PI / 2;
-                    cross.position.set(rx, 0.08, rz);
-                    cross.receiveShadow = true;
-                    scene.add(cross);
+            // 교차로 패치
+            roadCoords.forEach(x => {
+                roadCoords.forEach(z => {
+                    const inter = new THREE.Mesh(
+                        new THREE.PlaneGeometry(GAME_CONFIG.ROAD_WIDTH + 0.4, GAME_CONFIG.ROAD_WIDTH + 0.4),
+                        interMat
+                    );
+                    inter.rotation.x = -Math.PI / 2;
+                    inter.position.set(x, 0.05, z);
+                    scene.add(inter);
                 });
             });
 
-            // 5. 도심 블록 빌딩 배치 (북서쪽 교도소 블록 [-200, -200] 제외)
-            const buildingPalettes = [
-                { base: '#1e293b', neon: '#38bdf8' },
-                { base: '#1e1b4b', neon: '#a855f7' },
-                { base: '#172554', neon: '#22d3ee' },
-                { base: '#27272a', neon: '#f43f5e' },
-                { base: '#0f172a', neon: '#facc15' }
+            // 도시 블록 건물 생성 (북서쪽 [-200, -200] 블록은 실제 교도소 단지로 비워둠)
+            const neonColors = ['#38bdf8', '#22d3ee', '#818cf8', '#f472b6', '#fbbf24'];
+            const blockCenters = [-200, -120, -40, 40, 120, 200];
+
+            blockCenters.forEach((bx, ix) => {
+                blockCenters.forEach((bz, iz) => {
+                    if (bx === -200 && bz === -200) return;
+
+                    const seed = (ix * 7 + iz * 13) % neonColors.length;
+                    const tex = TextureGenerator.createBuildingTexture(neonColors[seed]);
+                    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 });
+
+                    const h1 = 22 + ((ix * 11 + iz * 17) % 34);
+                    addBoxObstacle(bx - 14, h1 / 2, bz - 14, 22, h1, 22, mat);
+
+                    const h2 = 18 + ((ix * 19 + iz * 5) % 28);
+                    addBoxObstacle(bx + 14, h2 / 2, bz + 14, 22, h2, 22, mat);
+
+                    if ((ix + iz) % 2 === 0) {
+                        const h3 = 26 + ((ix + iz) * 6);
+                        addBoxObstacle(bx + 14, h3 / 2, bz - 14, 20, h3, 20, mat);
+                    }
+                });
+            });
+
+            // 과속 단속 카메라 설치
+            const camLocations = [
+                { x: -160, z: 20 },
+                { x: -80, z: -80 },
+                { x: 0, z: 120 },
+                { x: 80, z: -40 },
+                { x: 160, z: 80 }
             ];
+            camLocations.forEach(loc => {
+                const pole = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.18, 0.22, 6.5, 8),
+                    new THREE.MeshStandardMaterial({ color: 0x94a3b8 })
+                );
+                pole.position.set(loc.x + 9.2, 3.25, loc.z);
+                scene.add(pole);
 
-            for (let gx = -200; gx <= 200; gx += 80) {
-                for (let gz = -200; gz <= 200; gz += 80) {
-                    // 북서쪽 (-200, -200) 블록은 네온 시티 교도소 전용 부지
-                    if (gx === -200 && gz === -200) continue;
+                const camBox = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.9, 0.7, 0.9),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.4 })
+                );
+                camBox.position.set(loc.x + 9.2, 6.4, loc.z);
+                scene.add(camBox);
+                speedCameras.push({ x: loc.x, z: loc.z, cooldown: 0 });
+            });
 
-                    const seed = Math.abs(gx * 31 + gz * 17);
-                    const pal = buildingPalettes[seed % buildingPalettes.length];
-                    const bTex = TextureGenerator.createBuildingTexture(pal.base, pal.neon);
+            // 파괴 가능한 소화전 & 도로 바리케이드 배치
+            const hydrantMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 });
+            const barrierMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.45 });
 
-                    const offsets = [
-                        { dx: -14, dz: -14, w: 22, d: 22, h: 32 + (seed % 34) },
-                        { dx: 15, dz: -13, w: 20, d: 24, h: 26 + ((seed * 3) % 40) },
-                        { dx: -13, dz: 15, w: 24, d: 20, h: 28 + ((seed * 5) % 36) },
-                        { dx: 14, dz: 14, w: 22, d: 22, h: 36 + ((seed * 7) % 44) }
-                    ];
+            for (let i = -200; i <= 200; i += 80) {
+                const hyd = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 1.1, 10), hydrantMat);
+                hyd.position.set(i + 9.5, 0.55, i + 9.5);
+                hyd.castShadow = true;
+                scene.add(hyd);
+                hydrants.push({ mesh: hyd, x: i + 9.5, z: i + 9.5, broken: false });
 
-                    offsets.forEach((b, idx) => {
-                        const texClone = bTex.clone();
-                        texClone.needsUpdate = true;
-                        texClone.repeat.set(Math.max(1, Math.round(b.w / 10)), Math.max(1, Math.round(b.h / 14)));
-                        const mat = new THREE.MeshStandardMaterial({ map: texClone, roughness: 0.55, metalness: 0.2 });
-                        addBoxObstacle(gx + b.dx, b.h / 2, gz + b.dz, b.w, b.h, b.d, mat);
-
-                        // 옥상 네온 테두리 링
-                        if (idx % 2 === 0) {
-                            const rim = new THREE.Mesh(
-                                new THREE.BoxGeometry(b.w + 0.4, 0.7, b.d + 0.4),
-                                new THREE.MeshBasicMaterial({ color: pal.neon })
-                            );
-                            rim.position.set(gx + b.dx, b.h + 0.35, gz + b.dz);
-                            scene.add(rim);
-                        }
-                    });
+                if (i !== -160) {
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.0, 0.6), barrierMat);
+                    bar.position.set(i, 0.5, i + 40);
+                    bar.castShadow = true;
+                    scene.add(bar);
+                    barricades.push({ mesh: bar, x: i, z: i + 40, broken: false });
                 }
             }
-
-            // 6. 소화전, 바리케이드, 과속 단속 카메라 배치
-            const hydrantCoords = [
-                [-150, -50], [-150, -120], [-70, -50], [10, -50], [90, -50],
-                [-150, 50], [-70, 110], [10, 110], [90, 110], [170, -90]
-            ];
-            hydrantCoords.forEach(([hx, hz]) => createFireHydrant(hx, hz));
-
-            const barricadeCoords = [
-                [-160, -115], [-80, -35], [0, -115], [80, 35], [160, -35]
-            ];
-            barricadeCoords.forEach(([bx, bz]) => createRoadBarricade(bx, bz));
-
-            const cameraCoords = [
-                [-160, -85], [-80, -120], [0, -40], [80, -120], [160, 40]
-            ];
-            cameraCoords.forEach(([cx, cz]) => createSpeedCamera(cx, cz));
-
-            // 7. 네온 시티 교도소 단지 건축
-            buildPrisonCompound();
-        }
-
-        function createFireHydrant(x, z) {
-            const mesh = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.35, 0.42, 1.15, 10),
-                new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 })
-            );
-            mesh.position.set(x, 0.58, z);
-            mesh.castShadow = true;
-            scene.add(mesh);
-            hydrants.push({ mesh, x, z, broken: false, sprayTimer: 0 });
-        }
-
-        function createRoadBarricade(x, z) {
-            const mesh = new THREE.Mesh(
-                new THREE.BoxGeometry(5.6, 1.2, 0.8),
-                new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x9a3412, emissiveIntensity: 0.25 })
-            );
-            mesh.position.set(x, 0.6, z);
-            mesh.castShadow = true;
-            scene.add(mesh);
-            barricades.push({ mesh, x, z, broken: false });
-        }
-
-        function createSpeedCamera(x, z) {
-            const group = new THREE.Group();
-            const pole = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.16, 0.16, 4.6, 8),
-                new THREE.MeshStandardMaterial({ color: 0x94a3b8 })
-            );
-            pole.position.y = 2.3;
-            group.add(pole);
-
-            const camBox = new THREE.Mesh(
-                new THREE.BoxGeometry(0.9, 0.7, 0.9),
-                new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
-            );
-            camBox.position.y = 4.6;
-            group.add(camBox);
-
-            group.position.set(x + 9.2, 0, z);
-            scene.add(group);
-            speedCameras.push({ x, z, cooldown: 0 });
         }
 
         function buildPrisonCompound() {
@@ -981,225 +842,225 @@
             const darkWallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
             const steelBarMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.22 });
             const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.35 });
+            const wireMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.25 });
 
-            // 외곽 담장 (남쪽 정문 보행자 출입구 개방: -207 ~ -193)
+            // 외곽 보안 담장 (남쪽 정문 보행자 출입구 개방: -207 ~ -193)
             addBoxObstacle(-200, 3.2, -231, 64, 6.4, 2, wallMat);
             addBoxObstacle(-231, 3.2, -200, 2, 6.4, 64, wallMat);
             addBoxObstacle(-169, 3.2, -200, 2, 6.4, 64, wallMat);
             addBoxObstacle(-219.5, 3.2, -169, 25, 6.4, 2, wallMat);
             addBoxObstacle(-180.5, 3.2, -169, 25, 6.4, 2, wallMat);
 
-            // 외곽 담장 상단 윤형 철조망(원형 철선) & 정문 아치 간판
-            const wireMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.3, wireframe: true });
-            const northWire = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 62, 10, 24, true), wireMat);
-            northWire.rotation.z = Math.PI / 2;
-            northWire.position.set(-200, 6.85, -231);
-            scene.add(northWire);
+            // 외곽 담장 상단 윤형 철조망(원형 코일)
+            for (let wx = -230; wx <= -170; wx += 2.2) {
+                const coilN = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 6, 14), wireMat);
+                coilN.position.set(wx, 6.85, -231);
+                scene.add(coilN);
+            }
+            for (let wz = -230; wz <= -170; wz += 2.2) {
+                const coilW = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 6, 14), wireMat);
+                coilW.rotation.y = Math.PI / 2;
+                coilW.position.set(-231, 6.85, wz);
+                scene.add(coilW);
 
-            const westWire = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 62, 10, 24, true), wireMat);
-            westWire.rotation.x = Math.PI / 2;
-            westWire.position.set(-231, 6.85, -200);
-            scene.add(westWire);
+                const coilE = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 6, 14), wireMat);
+                coilE.rotation.y = Math.PI / 2;
+                coilE.position.set(-169, 6.85, wz);
+                scene.add(coilE);
+            }
 
-            const eastWire = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 62, 10, 24, true), wireMat);
-            eastWire.rotation.x = Math.PI / 2;
-            eastWire.position.set(-169, 6.85, -200);
-            scene.add(eastWire);
-
-            // 정문 상단 아치 및 교도소 현판 (보행자 통과 높이 5.2m 확보)
-            const gateArch = new THREE.Mesh(new THREE.BoxGeometry(16, 1.4, 2.2), darkWallMat);
-            gateArch.position.set(-200, 5.7, -169);
+            // 정문 보안 아치 상부 구조물
+            const gateArch = new THREE.Mesh(
+                new THREE.BoxGeometry(16, 1.5, 2.4),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.3 })
+            );
+            gateArch.position.set(-200, 6.1, -169);
             scene.add(gateArch);
 
-            const mainSignTex = TextureGenerator.createSignTexture('네온 시티 교도소', 'NEON CITY CORRECTIONAL FACILITY', '#0f172a', '#38bdf8', '#ffffff');
-            const mainSignBoard = new THREE.Mesh(
-                new THREE.BoxGeometry(11.5, 1.35, 0.2),
-                new THREE.MeshBasicMaterial({ map: mainSignTex })
+            const gateSign = new THREE.Mesh(
+                new THREE.BoxGeometry(11.5, 0.85, 0.2),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
             );
-            mainSignBoard.position.set(-200, 5.7, -167.8);
-            scene.add(mainSignBoard);
+            gateSign.position.set(-200, 6.1, -167.75);
+            scene.add(gateSign);
 
-            // 4개 모서리 교도소 감시탑(Watchtowers) & 서치라이트
-            const towerCabinMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
-            const towerGlassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.2 });
+            // 4개 모서리 외곽 감시탑 (Guard Watchtowers)
             [
-                [-231, -231],
-                [-169, -231],
-                [-231, -169],
-                [-169, -169]
+                [-230.5, -230.5],
+                [-169.5, -230.5],
+                [-230.5, -169.5],
+                [-169.5, -169.5]
             ].forEach(([tx, tz]) => {
-                const baseCol = new THREE.Mesh(new THREE.BoxGeometry(3.6, 7.6, 3.6), wallMat);
-                baseCol.position.set(tx, 3.8, tz);
-                scene.add(baseCol);
+                const towerBase = new THREE.Mesh(new THREE.BoxGeometry(3.6, 8.2, 3.6), darkWallMat);
+                towerBase.position.set(tx, 4.1, tz);
+                scene.add(towerBase);
 
-                const cabin = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.2, 4.6), towerGlassMat);
-                cabin.position.set(tx, 8.7, tz);
-                scene.add(cabin);
+                const towerCabin = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.4, 2.2, 4.4),
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+                );
+                towerCabin.position.set(tx, 9.2, tz);
+                scene.add(towerCabin);
 
-                const roof = new THREE.Mesh(new THREE.ConeGeometry(3.6, 1.5, 4), towerCabinMat);
-                roof.rotation.y = Math.PI / 4;
-                roof.position.set(tx, 10.55, tz);
-                scene.add(roof);
+                const towerRoof = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.45, 5.0), darkSteelMat);
+                towerRoof.position.set(tx, 10.5, tz);
+                scene.add(towerRoof);
             });
 
-            // 다중 강철 철창 생성 헬퍼 (단열 및 2열 엇갈림 강철봉 + 4단 수평 횡대)
-            function createBarSection(width, height, doubleRow = false) {
+            // 강철 철창 생성 헬퍼 (단겹 감방 방문 / 중형 복도 보안격벽)
+            function createBarSection(width, height, heavyCorridor = false, withMealSlot = false) {
                 const sec = new THREE.Group();
-                const spacing = doubleRow ? 0.52 : 0.62;
-                const halfW = width / 2 - 0.2;
-                for (let bx = -halfW; bx <= halfW; bx += spacing) {
-                    const frontBar = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, height, 10), steelBarMat);
-                    frontBar.position.set(bx, height / 2, doubleRow ? 0.16 : 0);
-                    sec.add(frontBar);
+                const spacing = heavyCorridor ? 0.44 : 0.56;
+                const barRadius = heavyCorridor ? 0.075 : 0.06;
+                const halfW = width / 2 - 0.22;
 
-                    if (doubleRow) {
-                        const backBar = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, height, 10), steelBarMat);
-                        backBar.position.set(bx + spacing * 0.5, height / 2, -0.16);
-                        sec.add(backBar);
+                for (let bx = -halfW; bx <= halfW; bx += spacing) {
+                    const isMealOpening = withMealSlot && Math.abs(bx) < 0.55;
+                    if (isMealOpening) {
+                        const lowerBar = new THREE.Mesh(new THREE.CylinderGeometry(barRadius, barRadius, 1.05, 10), steelBarMat);
+                        lowerBar.position.set(bx, 0.525, 0);
+                        sec.add(lowerBar);
+
+                        const upperBar = new THREE.Mesh(new THREE.CylinderGeometry(barRadius, barRadius, height - 1.45, 10), steelBarMat);
+                        upperBar.position.set(bx, 1.45 + (height - 1.45) / 2, 0);
+                        sec.add(upperBar);
+                    } else {
+                        const bar = new THREE.Mesh(new THREE.CylinderGeometry(barRadius, barRadius, height, 10), steelBarMat);
+                        bar.position.set(bx, height / 2, 0);
+                        sec.add(bar);
                     }
                 }
-                [0.25, height * 0.36, height * 0.68, height - 0.18].forEach(hy => {
+
+                const beams = heavyCorridor ? [0.22, 1.35, 2.65, 3.95, height - 0.18] : [0.25, 1.05, 1.45, 3.4, height - 0.18];
+                beams.forEach(hy => {
                     const crossBeam = new THREE.Mesh(
-                        new THREE.BoxGeometry(width, 0.22, doubleRow ? 0.52 : 0.26),
+                        new THREE.BoxGeometry(width, 0.2, heavyCorridor ? 0.32 : 0.22),
                         darkSteelMat
                     );
                     crossBeam.position.set(0, hy, 0);
                     sec.add(crossBeam);
                 });
+
+                if (withMealSlot) {
+                    const mealTray = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.25, 0.08, 0.36),
+                        darkSteelMat
+                    );
+                    mealTray.position.set(0, 1.05, 0);
+                    sec.add(mealTray);
+                }
+
                 return sec;
             }
 
-            // [1겹째 외곽 보안 복도 철창 격벽] (z = -200.5)
-            const outerLeftBars = createBarSection(24.5, 5.4, false);
-            outerLeftBars.position.set(-217.5, 0, -200.5);
-            scene.add(outerLeftBars);
+            // [복도 다중 보안 철창 구역] (복도에 3겹의 보안 철창 설치)
+            addBoxObstacle(-218.2, 2.7, -201.5, 24.4, 5.4, 11.5, darkWallMat);
+            addBoxObstacle(-181.8, 2.7, -201.5, 24.4, 5.4, 11.5, darkWallMat);
 
-            const outerRightBars = createBarSection(24.5, 5.4, false);
-            outerRightBars.position.set(-182.5, 0, -200.5);
-            scene.add(outerRightBars);
-
-            const outerGate = createBarSection(10.4, 5.4, true);
-            outerGate.position.set(-189.5, 0, -200.5);
-            scene.add(outerGate);
-            PrisonWorld.outerGateMesh = outerGate;
-
-            // 제1수용동 감옥실 콘크리트 뒷벽 및 호실별 격벽 (101호 / 102호 플레이어 감방 / 103호)
-            addBoxObstacle(-200, 2.7, -221, 38, 5.4, 1.2, darkWallMat);
-            addBoxObstacle(-219.0, 2.7, -214.5, 1.0, 5.4, 13.5, darkWallMat); // 101호 좌측 외벽
-            addBoxObstacle(-206.2, 2.7, -214.5, 1.0, 5.4, 13.5, darkWallMat); // 102호(플레이어) 좌측 격벽
-            addBoxObstacle(-193.8, 2.7, -214.5, 1.0, 5.4, 13.5, darkWallMat); // 102호(플레이어) 우측 격벽
-            addBoxObstacle(-181.0, 2.7, -214.5, 1.0, 5.4, 13.5, darkWallMat); // 103호 우측 외벽
-
-            // 좌/우 인접 감방(101호, 103호) 전면 고정 이중 철창
-            const leftNeighborBars = createBarSection(11.8, 5.3, true);
-            leftNeighborBars.position.set(-212.6, 0, -208.1);
-            scene.add(leftNeighborBars);
-
-            const rightNeighborBars = createBarSection(11.8, 5.3, true);
-            rightNeighborBars.position.set(-187.4, 0, -208.1);
-            scene.add(rightNeighborBars);
-
-            // 제1수용동 상단 안내 간판
-            const blockSignTex = TextureGenerator.createSignTexture('제 1 수 용 동', 'CELL BLOCK 01 · 101호 ~ 103호', '#1e293b', '#facc15', '#ffffff');
-            const blockSign = new THREE.Mesh(
-                new THREE.BoxGeometry(8.5, 0.9, 0.16),
-                new THREE.MeshBasicMaterial({ map: blockSignTex })
+            // 중앙 통제실(당직 감시창)
+            const controlWindow = new THREE.Mesh(
+                new THREE.BoxGeometry(0.25, 1.5, 4.2),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45 })
             );
-            blockSign.position.set(-200, 4.95, -207.7);
-            scene.add(blockSign);
+            controlWindow.position.set(-205.9, 1.85, -201.5);
+            scene.add(controlWindow);
 
-            // 감옥 내부 침상, 접힌 관물 이불, 창살 고창, 스테인리스 세면대·변기, 책상·의자
-            [-212.6, -200.0, -187.4].forEach((cellCenterX, idx) => {
-                const bedX = cellCenterX - 3.3;
-                // 강철 침상 프레임 & 매트리스
-                const bed = new THREE.Mesh(
-                    new THREE.BoxGeometry(3.2, 0.68, 1.55),
-                    new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4 })
+            // 복도 내 3겹 순차 보안 철창 게이트 (z = -196.5, -200.5, -204.5)
+            PrisonWorld.corridorGates = [];
+            [-196.5, -200.5, -204.5].forEach(gz => {
+                const cGate = createBarSection(10.6, 5.3, true, false);
+                const lockBox = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.55, 0.95, 0.48),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 })
                 );
-                bed.position.set(bedX, 0.34, -218.5);
-                scene.add(bed);
+                lockBox.position.set(4.6, 1.45, 0);
+                cGate.add(lockBox);
 
-                const mattress = new THREE.Mesh(
-                    new THREE.BoxGeometry(3.05, 0.16, 1.42),
-                    new THREE.MeshStandardMaterial({ color: 0xcbd5e1 })
+                cGate.position.set(-200, 0, gz);
+                scene.add(cGate);
+                PrisonWorld.corridorGates.push(cGate);
+            });
+
+            // [제1수용동 감방 구역] (101호 / 102호 / 103호 — 각 방문은 단겹 강철 철창)
+            addBoxObstacle(-200, 2.7, -221, 38, 5.4, 1.2, darkWallMat);
+            addBoxObstacle(-219, 2.7, -214.5, 1.2, 5.4, 14, darkWallMat);
+            addBoxObstacle(-206.2, 2.7, -214.5, 1.2, 5.4, 14, darkWallMat);
+            addBoxObstacle(-193.8, 2.7, -214.5, 1.2, 5.4, 14, darkWallMat);
+            addBoxObstacle(-181, 2.7, -214.5, 1.2, 5.4, 14, darkWallMat);
+
+            // 101호 및 103호 단겹 방문
+            const cell101Door = createBarSection(11.4, 5.3, false, true);
+            cell101Door.position.set(-212.6, 0, -208.1);
+            scene.add(cell101Door);
+
+            const cell103Door = createBarSection(11.4, 5.3, false, true);
+            cell103Door.position.set(-187.4, 0, -208.1);
+            scene.add(cell103Door);
+
+            // [102호 플레이어 감방 방문 — 단겹 강철 창살 방문 + 배식구 + 시건장치]
+            const gateGroup = createBarSection(11.4, 5.3, false, true);
+            const lockHousing = new THREE.Mesh(
+                new THREE.BoxGeometry(0.55, 0.95, 0.42),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 })
+            );
+            lockHousing.position.set(4.9, 1.45, 0);
+            gateGroup.add(lockHousing);
+
+            gateGroup.position.set(-200, 0, -208.1);
+            scene.add(gateGroup);
+            PrisonWorld.gateMesh = gateGroup;
+
+            // 각 감방 내부 설비
+            [-212.6, -200.0, -187.4].forEach(cellCenterX => {
+                const bedFrame = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.2, 0.55, 1.55),
+                    new THREE.MeshStandardMaterial({ color: 0x64748b })
                 );
-                mattress.position.set(bedX, 0.76, -218.5);
-                scene.add(mattress);
+                bedFrame.position.set(cellCenterX - 3.4, 0.28, -218.5);
+                scene.add(bedFrame);
 
-                // 베개 & 각 잡힌 청색 관물 모포
+                const blanket = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.35, 0.16, 1.42),
+                    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.8 })
+                );
+                blanket.position.set(cellCenterX - 3.0, 0.62, -218.5);
+                scene.add(blanket);
+
                 const pillow = new THREE.Mesh(
                     new THREE.BoxGeometry(0.68, 0.18, 1.05),
                     new THREE.MeshStandardMaterial({ color: 0xf8fafc })
                 );
-                pillow.position.set(bedX - 1.1, 0.92, -218.5);
+                pillow.position.set(cellCenterX - 4.5, 0.64, -218.5);
                 scene.add(pillow);
 
-                const foldedBlanket = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.85, 0.24, 1.15),
-                    new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })
-                );
-                foldedBlanket.position.set(bedX + 0.95, 0.95, -218.5);
-                scene.add(foldedBlanket);
-
-                // 스테인리스 일체형 변기·세면대 유닛
                 const sinkUnit = new THREE.Mesh(
                     new THREE.BoxGeometry(1.15, 0.95, 0.85),
-                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.18 })
+                    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 })
                 );
-                sinkUnit.position.set(cellCenterX + 4.3, 0.48, -219.2);
+                sinkUnit.position.set(cellCenterX + 4.4, 0.48, -218.8);
                 scene.add(sinkUnit);
 
-                // 수용자용 간이 책상 및 원형 스툴
-                const cellDesk = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.5, 0.75, 0.85),
+                const studyDesk = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.5, 0.68, 0.8),
                     new THREE.MeshStandardMaterial({ color: 0x475569 })
                 );
-                cellDesk.position.set(cellCenterX + 3.8, 0.38, -212.5);
-                scene.add(cellDesk);
+                studyDesk.position.set(cellCenterX + 1.8, 0.34, -219.1);
+                scene.add(studyDesk);
 
-                // 뒷벽 상단 창살 고창(환기창)
-                const winFrame = new THREE.Mesh(
-                    new THREE.BoxGeometry(2.4, 0.95, 0.2),
+                const highWin = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.4, 0.65, 0.25),
                     new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
                 );
-                winFrame.position.set(cellCenterX, 4.1, -220.32);
-                scene.add(winFrame);
-
-                for (let wb = -0.9; wb <= 0.9; wb += 0.36) {
-                    const winBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 8), darkSteelMat);
-                    winBar.position.set(cellCenterX + wb, 4.1, -220.2);
-                    scene.add(winBar);
-                }
+                highWin.position.set(cellCenterX, 4.35, -220.3);
+                scene.add(highWin);
             });
 
-            // 중앙 통제실 / 교도관 당직 감시실 (동쪽 복도 측면: x = -182.5, z = -204.2)
-            addBoxObstacle(-182.5, 1.35, -204.2, 6.2, 2.7, 4.4, darkWallMat, false);
-            const controlGlass = new THREE.Mesh(
-                new THREE.BoxGeometry(0.18, 1.35, 3.8),
-                towerGlassMat
-            );
-            controlGlass.position.set(-185.65, 1.85, -204.2);
-            scene.add(controlGlass);
-
-            // [2겹째 플레이어 감방 이중 엇갈림 강철 철창문]
-            const gateGroup = createBarSection(12.2, 5.3, true);
-            const lockHousing = new THREE.Mesh(
-                new THREE.BoxGeometry(0.65, 1.1, 0.62),
-                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 })
-            );
-            lockHousing.position.set(5.3, 1.45, 0);
-            gateGroup.add(lockHousing);
-
-            gateGroup.position.set(-188.5, 0, -208.1);
-            scene.add(gateGroup);
-            PrisonWorld.gateMesh = gateGroup;
-
-            // 감옥실 천장 (y = 5.5) 및 교도소 본관 지붕 (y = 6.75)
+            // 감옥실 천장 및 교도소 본관 지붕
             const cellCeiling = new THREE.Mesh(
-                new THREE.BoxGeometry(40, 0.4, 22),
+                new THREE.BoxGeometry(40, 0.4, 26),
                 new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 })
             );
-            cellCeiling.position.set(-200, 5.5, -211);
+            cellCeiling.position.set(-200, 5.5, -209);
             scene.add(cellCeiling);
 
             const mainRoof = new THREE.Mesh(
@@ -1210,15 +1071,19 @@
             scene.add(mainRoof);
 
             // 실내 형광등
-            const prisonLight1 = new THREE.PointLight(0xe0f2fe, 1.45, 42);
+            const prisonLight1 = new THREE.PointLight(0xe0f2fe, 1.5, 42);
             prisonLight1.position.set(-200, 4.9, -214);
             scene.add(prisonLight1);
 
-            const prisonLight2 = new THREE.PointLight(0xfef3c7, 1.35, 48);
-            prisonLight2.position.set(-200, 5.6, -190);
+            const prisonLight2 = new THREE.PointLight(0xe0f2fe, 1.35, 36);
+            prisonLight2.position.set(-200, 4.9, -200.5);
             scene.add(prisonLight2);
 
-            // [입소 절차 3단계] 신입 수용자 입소 접수대 (-213, -184) & 영치품 보관함
+            const prisonLight3 = new THREE.PointLight(0xfef3c7, 1.35, 48);
+            prisonLight3.position.set(-200, 5.6, -184);
+            scene.add(prisonLight3);
+
+            // 신입 수용자 입소·출소 접수대 & 영치품 보관함
             addBoxObstacle(-213, 0.6, -184, 4.6, 1.2, 1.5, new THREE.MeshStandardMaterial({ color: 0x0f172a }), false);
             const deskTop = new THREE.Mesh(
                 new THREE.BoxGeometry(4.8, 0.12, 1.7),
@@ -1227,15 +1092,6 @@
             deskTop.position.set(-213, 1.25, -184);
             scene.add(deskTop);
 
-            // 접수대 위 컴퓨터 모니터 & 서류철
-            const monitor = new THREE.Mesh(
-                new THREE.BoxGeometry(0.95, 0.62, 0.12),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x0ea5e9, emissiveIntensity: 0.4 })
-            );
-            monitor.position.set(-214.2, 1.68, -184.1);
-            scene.add(monitor);
-
-            // 영치품 보관 노란 트레이 (입소 접수 시 표시)
             const belongingsBox = new THREE.Mesh(
                 new THREE.BoxGeometry(0.85, 0.24, 0.65),
                 new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
@@ -1245,7 +1101,7 @@
             scene.add(belongingsBox);
             PrisonWorld.belongingsBoxMesh = belongingsBox;
 
-            // [입소 절차 4단계] 신장 측정 & 정면·측면 머그샷 촬영 스튜디오 (-186, -186.5)
+            // 신장 측정 & 머그샷 촬영 스튜디오
             const heightTex = TextureGenerator.createHeightChartTexture();
             const mugshotWall = new THREE.Mesh(
                 new THREE.BoxGeometry(3.6, 3.4, 0.3),
@@ -1254,7 +1110,6 @@
             mugshotWall.position.set(-186, 1.7, -186.5);
             scene.add(mugshotWall);
 
-            // 삼각대 머그샷 카메라 & 플래시 조명
             const tripod = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.08, 0.28, 1.45, 8),
                 new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7 })
@@ -1269,79 +1124,31 @@
             camBody.position.set(-186, 1.55, -182.0);
             scene.add(camBody);
 
-            // [입소 절차 5단계] 환복실 부스 및 피복 지급대 (-221, -194)
+            // 환복실 부스
             const boothMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.65 });
-            addBoxObstacle(-221.5, 1.4, -197.4, 8.0, 2.8, 0.3, boothMat, false);
-            addBoxObstacle(-221.5, 1.4, -191.0, 8.0, 2.8, 0.3, boothMat, false);
-            addBoxObstacle(-217.5, 1.4, -195.4, 0.3, 2.8, 3.8, boothMat, false);
+            addBoxObstacle(-221.5, 1.4, -195.2, 8.0, 2.8, 0.3, boothMat, false);
+            addBoxObstacle(-221.5, 1.4, -189.0, 8.0, 2.8, 0.3, boothMat, false);
+            addBoxObstacle(-217.5, 1.4, -193.2, 0.3, 2.8, 3.8, boothMat, false);
 
-            // 피복 지급대 및 접힌 파란색 수용자복 더미
-            addBoxObstacle(-215.2, 0.55, -196.2, 2.6, 1.1, 1.2, new THREE.MeshStandardMaterial({ color: 0x1e293b }), false);
-            const foldedUniform = new THREE.Mesh(
-                new THREE.BoxGeometry(0.85, 0.28, 0.65),
-                new THREE.MeshStandardMaterial({ color: 0x2563eb })
-            );
-            foldedUniform.position.set(-215.2, 1.24, -196.2);
-            scene.add(foldedUniform);
-
-            // [입소 절차 6단계] 문형 금속탐지기 보안 검색 게이트 (-200, -199.0)
+            // 보안 검색대 문형 금속탐지기
             const detectorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
             const detLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.7, 0.65), detectorMat);
-            detLeft.position.set(-201.3, 1.35, -199.0);
+            detLeft.position.set(-201.3, 1.35, -194.2);
             scene.add(detLeft);
 
             const detRight = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.7, 0.65), detectorMat);
-            detRight.position.set(-198.7, 1.35, -199.0);
+            detRight.position.set(-198.7, 1.35, -194.2);
             scene.add(detRight);
 
             const detTop = new THREE.Mesh(new THREE.BoxGeometry(2.92, 0.32, 0.65), detectorMat);
-            detTop.position.set(-200.0, 2.7, -199.0);
+            detTop.position.set(-200.0, 2.7, -194.2);
             scene.add(detTop);
 
             const ledMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
             const detLed = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 0.7), ledMat);
-            detLed.position.set(-200.0, 2.72, -199.0);
+            detLed.position.set(-200.0, 2.72, -194.2);
             scene.add(detLed);
             PrisonWorld.detectorLedMat = ledMat;
-
-            // [출소 절차 구역] 영치품 반환 및 사복 환복소 (-192.5, -175.5)
-            const releaseSignTex = TextureGenerator.createSignTexture('출소 영치품 반환 · 사복 환복소', 'RELEASE & CIVILIAN LOCKER', '#052e16', '#22c55e', '#ffffff');
-            const releaseSign = new THREE.Mesh(
-                new THREE.BoxGeometry(4.4, 1.05, 0.16),
-                new THREE.MeshBasicMaterial({ map: releaseSignTex })
-            );
-            releaseSign.position.set(-190.5, 2.55, -173.5);
-            releaseSign.rotation.y = -Math.PI * 0.25;
-            scene.add(releaseSign);
-
-            // 사복 옷걸이 랙 & 대기 벤치
-            const rackPoleL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.1, 8), steelBarMat);
-            rackPoleL.position.set(-191.2, 1.05, -174.2);
-            scene.add(rackPoleL);
-
-            const rackPoleR = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.1, 8), steelBarMat);
-            rackPoleR.position.set(-189.6, 1.05, -174.2);
-            scene.add(rackPoleR);
-
-            const rackTop = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.7, 8), steelBarMat);
-            rackTop.rotation.z = Math.PI / 2;
-            rackTop.position.set(-190.4, 2.05, -174.2);
-            scene.add(rackTop);
-
-            const hangingJacket = new THREE.Mesh(
-                new THREE.BoxGeometry(0.75, 0.9, 0.28),
-                new THREE.MeshStandardMaterial({ color: 0x0f172a })
-            );
-            hangingJacket.position.set(-190.4, 1.5, -174.2);
-            scene.add(hangingJacket);
-
-            const lockerRing = new THREE.Mesh(
-                new THREE.RingGeometry(1.6, 2.4, 32),
-                new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide })
-            );
-            lockerRing.rotation.x = -Math.PI / 2;
-            lockerRing.position.set(PrisonWorld.lockerPos.x, 0.14, PrisonWorld.lockerPos.z);
-            scene.add(lockerRing);
         }
 
         function buildRoadWaypointsToPrison(startPos) {
@@ -1358,7 +1165,7 @@
                 pts.push(new THREE.Vector3(-160, 0, nearZ));
                 pts.push(new THREE.Vector3(-160, 0, -160));
             }
-            // 동서 도로(z = -160)를 따라 교도소 정문 앞 도로 연석(-200, -163.5)에 정차 (교도소 건물 내부 진입 금지)
+            // 동서 도로(z = -160)를 따라 교도소 정문 앞 도로 연석(-200, -163.5)에 정차
             pts.push(new THREE.Vector3(-200, 0, -160));
             pts.push(new THREE.Vector3(-200, 0, -163.5));
             return pts;
@@ -1381,7 +1188,7 @@
 
         /**
          * ============================================================================
-         * 6. 3D 캐릭터(사복 / 한국 파란색 죄수복 / 경찰관) & 플레이어 클래스
+         * 6. 3D 캐릭터(사복 / 한국 청색 수용자복 / 경찰관 / 교도관) & 플레이어
          * ============================================================================
          */
         function createHumanoidMesh(outfitType = 'CIVILIAN') {
@@ -1402,7 +1209,6 @@
                 cap.position.set(0, 2.2, 0.03);
                 group.add(cap);
             } else if (outfitType === 'CORRECTIONAL') {
-                // 대한민국 교도관 정모 & 은색 휘장
                 const cap = new THREE.Mesh(
                     new THREE.BoxGeometry(0.6, 0.2, 0.64),
                     new THREE.MeshStandardMaterial({ color: 0x1e293b })
@@ -1445,7 +1251,7 @@
             torso.castShadow = true;
             group.add(torso);
 
-            // 하체 (수용자복 착용 시 흰색 수용자 고무신 표현)
+            // 하체
             const legColor = outfitType === 'PRISONER' ? 0x1d4ed8 : 0x1e293b;
             const legMat = new THREE.MeshStandardMaterial({ color: legColor, roughness: 0.7 });
             const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.76, 0.28), legMat);
@@ -1479,7 +1285,7 @@
             rightArm.position.set(0.46, 1.18, 0);
             group.add(rightArm);
 
-            // 3D 수갑 소품 (체포 연행 중 활성화)
+            // 3D 수갑 소품
             const handcuffs = new THREE.Mesh(
                 new THREE.BoxGeometry(0.66, 0.09, 0.12),
                 new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 })
@@ -1488,7 +1294,42 @@
             handcuffs.visible = false;
             group.add(handcuffs);
 
-            // 3D 수용번호 2048 머그샷 팻말 (머그샷 촬영 중 활성화)
+            // 3D 포승줄 (청색·백색 포승줄 결박 및 등 뒤 연행 로프)
+            const bindingRope = new THREE.Group();
+            const ropeBlueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.55 });
+            const ropeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+
+            const chestLoop1 = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.075, 0.44), ropeBlueMat);
+            chestLoop1.position.set(0, 1.36, 0);
+            bindingRope.add(chestLoop1);
+
+            const chestLoop2 = new THREE.Mesh(new THREE.BoxGeometry(0.77, 0.06, 0.45), ropeWhiteMat);
+            chestLoop2.position.set(0, 1.28, 0);
+            bindingRope.add(chestLoop2);
+
+            const waistLoop = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.08, 0.45), ropeBlueMat);
+            waistLoop.position.set(0, 0.96, 0);
+            bindingRope.add(waistLoop);
+
+            [-0.22, 0.22].forEach(sx => {
+                const shoulderStrap = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.68, 0.43), ropeBlueMat);
+                shoulderStrap.position.set(sx, 1.28, 0);
+                bindingRope.add(shoulderStrap);
+            });
+
+            const backSpineRope = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.72, 0.09), ropeWhiteMat);
+            backSpineRope.position.set(0, 1.22, -0.23);
+            bindingRope.add(backSpineRope);
+
+            const leadRope = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.25, 8), ropeBlueMat);
+            leadRope.rotation.z = -Math.PI / 2.3;
+            leadRope.position.set(0.58, 1.12, -0.18);
+            bindingRope.add(leadRope);
+
+            bindingRope.visible = false;
+            group.add(bindingRope);
+
+            // 3D 수용번호 2048 머그샷 팻말
             const placard = new THREE.Mesh(
                 new THREE.BoxGeometry(0.56, 0.34, 0.06),
                 new THREE.MeshBasicMaterial({ color: 0xf8fafc })
@@ -1497,7 +1338,7 @@
             placard.visible = false;
             group.add(placard);
 
-            // 3D 관물 보급품 이불 보따리 (환복 후 감방 입실 시 활성화)
+            // 3D 관물 보급품 이불 보따리
             const beddingKit = new THREE.Mesh(
                 new THREE.BoxGeometry(0.58, 0.36, 0.42),
                 new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.7 })
@@ -1514,6 +1355,7 @@
                 leftArm,
                 rightArm,
                 handcuffs,
+                bindingRope,
                 placard,
                 beddingKit,
                 outfitType
@@ -1525,20 +1367,20 @@
             constructor() {
                 this.outfit = 'CIVILIAN';
                 this.mesh = createHumanoidMesh('CIVILIAN');
-                this.mesh.position.set(-160, 0, -35);
+                this.mesh.position.set(-160, 0, 120);
                 scene.add(this.mesh);
                 this.inVehicle = null;
                 this.walkCycle = 0;
             }
 
-            setOutfit(newOutfit) {
-                if (this.outfit === newOutfit) return;
+            setOutfit(type) {
+                if (this.outfit === type) return;
                 const pos = this.mesh.position.clone();
                 const rotY = this.mesh.rotation.y;
                 const vis = this.mesh.visible;
                 scene.remove(this.mesh);
-                this.outfit = newOutfit;
-                this.mesh = createHumanoidMesh(newOutfit);
+                this.outfit = type;
+                this.mesh = createHumanoidMesh(type);
                 this.mesh.position.copy(pos);
                 this.mesh.rotation.y = rotY;
                 this.mesh.visible = vis;
@@ -1546,17 +1388,17 @@
             }
 
             enterVehicle(veh) {
-                if (!veh || this.inVehicle) return;
+                if (this.inVehicle || GameState.isEscorting || GameState.isJailed || GameState.isReleasing) return;
                 this.inVehicle = veh;
                 veh.driver = this;
                 this.mesh.visible = false;
-                soundManager.playTone(440, 0.12, 'triangle', 0.06);
+                this.mesh.position.copy(veh.mesh.position);
 
                 if (veh.isPolice) {
-                    addWantedLevel(2, '🚨 경찰 순찰차 탈취! (+2★)', '경찰 본부가 즉시 전술 추격대를 급파합니다!');
+                    addWantedLevel(2, '🚔 경찰 순찰차 탈취! (+2★)', '순찰차 탈취로 수배 등급이 2단계 급상승했습니다!');
                 } else if (!veh.ownedByPlayer) {
                     veh.ownedByPlayer = true;
-                    addWantedLevel(1, '🚨 차량 강탈 신고! (+1★)', '시민 신고로 수배 단계가 상승했습니다!');
+                    addWantedLevel(1, '🚗 시민 차량 강탈! (+1★)', '차량 도난 신고가 경찰 본부에 접수되었습니다!');
                 }
             }
 
@@ -1566,50 +1408,49 @@
                 veh.driver = null;
                 this.inVehicle = null;
 
-                const sideOffset = new THREE.Vector3(-2.3, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), veh.mesh.rotation.y);
-                this.mesh.position.copy(veh.mesh.position).add(sideOffset);
-                this.mesh.position.y = 0;
+                const exitOffset = new THREE.Vector3(-2.6, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), veh.mesh.rotation.y);
+                this.mesh.position.set(veh.mesh.position.x + exitOffset.x, 0, veh.mesh.position.z + exitOffset.z);
                 resolveCircleObstacleCollision(this.mesh.position, 0.55);
+                this.mesh.rotation.y = veh.mesh.rotation.y;
                 this.mesh.visible = true;
-                soundManager.playTone(300, 0.1, 'sine', 0.05);
             }
 
             update(dt) {
-                if (GameState.isEscorting) return;
+                if (GameState.isEscorting || GameState.isReleasing) return;
 
                 if (this.inVehicle) {
                     this.mesh.position.copy(this.inVehicle.mesh.position);
                     return;
                 }
 
-                // 도보 이동
-                let moveForward = (Keys.forward ? 1 : 0) - (Keys.backward ? 1 : 0);
-                let moveStrafe = (Keys.right ? 1 : 0) - (Keys.left ? 1 : 0);
+                let moveForward = 0;
+                let moveStrafe = 0;
+                if (Keys.forward) moveForward += 1;
+                if (Keys.backward) moveForward -= 1;
+                if (Keys.left) moveStrafe += 1;
+                if (Keys.right) moveStrafe -= 1;
 
+                const speed = 11.5;
                 if (moveForward !== 0 || moveStrafe !== 0) {
-                    const camForward = new THREE.Vector3(-Math.sin(GameState.cameraYaw), 0, -Math.cos(GameState.cameraYaw));
+                    const camForward = new THREE.Vector3(Math.sin(GameState.cameraYaw), 0, Math.cos(GameState.cameraYaw));
                     const camRight = new THREE.Vector3(Math.cos(GameState.cameraYaw), 0, -Math.sin(GameState.cameraYaw));
+
                     const moveDir = new THREE.Vector3()
                         .addScaledVector(camForward, moveForward)
                         .addScaledVector(camRight, moveStrafe)
                         .normalize();
 
-                    const walkSpeed = 11.5;
-                    const steps = 3;
-                    const subDt = dt / steps;
-                    for (let s = 0; s < steps; s++) {
-                        this.mesh.position.x = THREE.MathUtils.clamp(
-                            this.mesh.position.x + moveDir.x * walkSpeed * subDt,
-                            -GAME_CONFIG.CITY_HALF_SIZE + 4,
-                            GAME_CONFIG.CITY_HALF_SIZE - 4
-                        );
-                        this.mesh.position.z = THREE.MathUtils.clamp(
-                            this.mesh.position.z + moveDir.z * walkSpeed * subDt,
-                            -GAME_CONFIG.CITY_HALF_SIZE + 4,
-                            GAME_CONFIG.CITY_HALF_SIZE - 4
-                        );
-                        resolveCircleObstacleCollision(this.mesh.position, 0.55);
-                    }
+                    this.mesh.position.x = THREE.MathUtils.clamp(
+                        this.mesh.position.x + moveDir.x * speed * dt,
+                        -GAME_CONFIG.CITY_HALF_SIZE + 4,
+                        GAME_CONFIG.CITY_HALF_SIZE - 4
+                    );
+                    this.mesh.position.z = THREE.MathUtils.clamp(
+                        this.mesh.position.z + moveDir.z * speed * dt,
+                        -GAME_CONFIG.CITY_HALF_SIZE + 4,
+                        GAME_CONFIG.CITY_HALF_SIZE - 4
+                    );
+                    resolveCircleObstacleCollision(this.mesh.position, 0.52);
 
                     const targetYaw = Math.atan2(moveDir.x, moveDir.z);
                     this.mesh.rotation.y = lerpAngle(this.mesh.rotation.y, targetYaw, dt * 12);
@@ -1626,106 +1467,100 @@
                     if (this.mesh.userData.leftArm) this.mesh.userData.leftArm.rotation.x = 0;
                     if (this.mesh.userData.rightArm) this.mesh.userData.rightArm.rotation.x = 0;
                 }
-
-                // 석방 후 교도소 마당 출소 영치품 반환·사복 환복소 판정
-                if (!GameState.isJailed && this.outfit === 'PRISONER') {
-                    const distLocker = this.mesh.position.distanceTo(PrisonWorld.lockerPos);
-                    if (distLocker < 3.4) {
-                        this.changeToCivilianAfterRelease();
-                    }
-                }
-            }
-
-            changeToCivilianAfterRelease() {
-                if (this.outfit === 'CIVILIAN') return;
-                this.setOutfit('CIVILIAN');
-                if (PrisonWorld.belongingsBoxMesh) {
-                    PrisonWorld.belongingsBoxMesh.visible = false;
-                }
-                soundManager.playTone(660, 0.18, 'triangle', 0.08);
-                showToast('👔 사복 환복 및 영치품 수령 완료!', '정문 밖 도로에 대기 중인 차량 앞에서 [F] 키를 눌러 탑승하세요!');
             }
         }
 
+        let player = null;
+
         /**
          * ============================================================================
-         * 7. 차량 & 경찰 전술 AI 유닛 클래스
+         * 7. 차량 클래스, 경찰 전술 AI 및 차량 간 물리 충돌
          * ============================================================================
          */
         const vehicles = [];
 
         class Vehicle {
-            constructor({ x, z, yaw = 0, color = 0x06b6d4, isPolice = false, isSwat = false, maxSpeed = 52, ownedByPlayer = false }) {
-                this.isPolice = isPolice;
-                this.isSwat = isSwat;
-                this.maxSpeed = maxSpeed;
+            constructor(opts) {
+                this.isPolice = Boolean(opts.isPolice);
+                this.isSwat = Boolean(opts.isSwat);
+                this.isRoadblockUnit = Boolean(opts.isRoadblockUnit);
+                this.ownedByPlayer = Boolean(opts.ownedByPlayer);
+                this.maxSpeed = opts.maxSpeed || (this.isPolice ? 54 : 58);
                 this.speed = 0;
                 this.driver = null;
-                this.ownedByPlayer = ownedByPlayer;
-                this.tacticRole = 'CHASER';
-                this.isRoadblockUnit = false;
+                this.tacticRole = opts.tacticRole || 'CHASER';
+                this.sirenBlink = 0;
                 this.ramCooldown = 0;
 
                 this.mesh = new THREE.Group();
-                const bodyW = isSwat ? 2.55 : 2.15;
-                const bodyH = isSwat ? 1.35 : 0.85;
-                const bodyL = isSwat ? 5.1 : 4.4;
 
-                const bodyMat = new THREE.MeshStandardMaterial({ color, metalness: 0.55, roughness: 0.3 });
+                const bodyW = this.isSwat ? 2.65 : 2.25;
+                const bodyH = this.isSwat ? 1.45 : 0.92;
+                const bodyL = this.isSwat ? 5.1 : 4.5;
+
+                const bodyMat = new THREE.MeshStandardMaterial({
+                    color: opts.color || 0x06b6d4,
+                    metalness: 0.45,
+                    roughness: 0.3
+                });
                 const body = new THREE.Mesh(new THREE.BoxGeometry(bodyW, bodyH, bodyL), bodyMat);
-                body.position.y = 0.72;
+                body.position.y = bodyH / 2 + 0.38;
                 body.castShadow = true;
                 this.mesh.add(body);
 
                 const cabin = new THREE.Mesh(
-                    new THREE.BoxGeometry(bodyW * 0.82, bodyH * 0.78, bodyL * 0.52),
-                    new THREE.MeshStandardMaterial({ color: isPolice ? 0xf8fafc : 0x0f172a, roughness: 0.25 })
+                    new THREE.BoxGeometry(bodyW * 0.84, 0.72, bodyL * 0.54),
+                    new THREE.MeshStandardMaterial({
+                        color: this.isPolice ? 0xf8fafc : 0x0f172a,
+                        metalness: 0.3,
+                        roughness: 0.25
+                    })
                 );
-                cabin.position.set(0, 0.72 + bodyH * 0.75, -0.15);
+                cabin.position.set(0, bodyH + 0.68, -0.15);
                 this.mesh.add(cabin);
 
-                // 바퀴 4개
-                const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 12);
-                const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
-                [
-                    [-bodyW * 0.5, 0.42, bodyL * 0.32],
-                    [bodyW * 0.5, 0.42, bodyL * 0.32],
-                    [-bodyW * 0.5, 0.42, -bodyL * 0.32],
-                    [bodyW * 0.5, 0.42, -bodyL * 0.32]
-                ].forEach(([wx, wy, wz]) => {
-                    const w = new THREE.Mesh(wheelGeo, wheelMat);
-                    w.rotation.z = Math.PI / 2;
-                    w.position.set(wx, wy, wz);
-                    this.mesh.add(w);
-                });
-
-                // 전조등
-                const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-                [-0.65, 0.65].forEach(hx => {
-                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.12), hlMat);
-                    hl.position.set(hx, 0.72, bodyL * 0.5 + 0.02);
-                    this.mesh.add(hl);
-                });
-
-                // 경찰차 경광등
-                if (isPolice) {
-                    this.redLight = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.65, 0.22, 0.35),
-                        new THREE.MeshBasicMaterial({ color: 0xef4444 })
+                // 네온 언더글로우 (플레이어 슈퍼카 전용)
+                if (this.ownedByPlayer) {
+                    const glow = new THREE.Mesh(
+                        new THREE.PlaneGeometry(bodyW + 0.5, bodyL + 0.5),
+                        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
                     );
-                    this.redLight.position.set(-0.38, 0.72 + bodyH * 1.18, -0.1);
-                    this.mesh.add(this.redLight);
-
-                    this.blueLight = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.65, 0.22, 0.35),
-                        new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
-                    );
-                    this.blueLight.position.set(0.38, 0.72 + bodyH * 1.18, -0.1);
-                    this.mesh.add(this.blueLight);
+                    glow.rotation.x = -Math.PI / 2;
+                    glow.position.y = 0.08;
+                    this.mesh.add(glow);
                 }
 
-                this.mesh.position.set(x, 0, z);
-                this.mesh.rotation.y = yaw;
+                // 경찰차 적/청 경광등
+                if (this.isPolice) {
+                    this.redLightMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+                    this.blueLightMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
+
+                    const redBar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 0.35), this.redLightMat);
+                    redBar.position.set(-0.42, bodyH + 1.12, -0.15);
+                    this.mesh.add(redBar);
+
+                    const blueBar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 0.35), this.blueLightMat);
+                    blueBar.position.set(0.42, bodyH + 1.12, -0.15);
+                    this.mesh.add(blueBar);
+                }
+
+                // 바퀴 4개
+                const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
+                const wheelPositions = [
+                    [-bodyW / 2 - 0.08, 0.42, bodyL * 0.3],
+                    [bodyW / 2 + 0.08, 0.42, bodyL * 0.3],
+                    [-bodyW / 2 - 0.08, 0.42, -bodyL * 0.3],
+                    [bodyW / 2 + 0.08, 0.42, -bodyL * 0.3]
+                ];
+                wheelPositions.forEach(([wx, wy, wz]) => {
+                    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.32, 12), wheelMat);
+                    wheel.rotation.z = Math.PI / 2;
+                    wheel.position.set(wx, wy, wz);
+                    this.mesh.add(wheel);
+                });
+
+                this.mesh.position.set(opts.x || 0, 0, opts.z || 0);
+                this.mesh.rotation.y = opts.yaw || 0;
                 scene.add(this.mesh);
                 vehicles.push(this);
             }
@@ -1733,44 +1568,43 @@
             update(dt) {
                 if (this.ramCooldown > 0) this.ramCooldown -= dt;
 
-                // 경찰 경광등 점멸
-                if (this.isPolice && this.redLight && this.blueLight) {
-                    const flash = Math.floor(performance.now() / 160) % 2 === 0;
-                    this.redLight.material.color.setHex(flash ? 0xff2a2a : 0x450a0a);
-                    this.blueLight.material.color.setHex(!flash ? 0x38bdf8 : 0x172554);
+                if (this.isPolice && this.redLightMat && this.blueLightMat) {
+                    this.sirenBlink += dt * 10;
+                    const phase = Math.sin(this.sirenBlink) > 0;
+                    this.redLightMat.color.setHex(phase ? 0xff2222 : 0x450a0a);
+                    this.blueLightMat.color.setHex(!phase ? 0x3b82f6 : 0x172554);
                 }
 
                 // 1) 플레이어 직접 운전
                 if (this.driver === player) {
-                    if (GameState.isEscorting || GameState.isJailed) return;
-
-                    const effectiveMax = PoliceTactics.tirePunctureTimer > 0 ? this.maxSpeed * 0.48 : this.maxSpeed;
+                    const effMaxSpeed = PoliceTactics.tirePunctureTimer > 0 ? this.maxSpeed * 0.56 : this.maxSpeed;
                     const accel = 42;
-                    const brakeDecel = 58;
-                    const friction = 18;
+                    const brakeForce = 58;
 
                     if (Keys.forward) {
-                        this.speed = Math.min(effectiveMax, this.speed + accel * dt);
+                        this.speed = Math.min(effMaxSpeed, this.speed + accel * dt);
                     } else if (Keys.backward) {
-                        this.speed = Math.max(-effectiveMax * 0.45, this.speed - brakeDecel * dt);
+                        this.speed = Math.max(-effMaxSpeed * 0.45, this.speed - accel * 0.85 * dt);
                     } else {
-                        if (Math.abs(this.speed) < friction * dt) this.speed = 0;
-                        else this.speed -= Math.sign(this.speed) * friction * dt;
+                        this.speed *= Math.pow(0.28, dt);
+                        if (Math.abs(this.speed) < 0.2) this.speed = 0;
                     }
 
                     if (Keys.brake) {
-                        this.speed *= Math.max(0, 1 - 4.5 * dt);
+                        this.speed *= Math.pow(0.06, dt);
+                        if (Math.abs(this.speed) < 0.5) this.speed = 0;
                     }
 
-                    const steerInput = (Keys.left ? 1 : 0) - (Keys.right ? 1 : 0);
-                    if (Math.abs(this.speed) > 0.6 && steerInput !== 0) {
-                        const turnRate = (Keys.brake ? 2.8 : 2.15) * (this.speed >= 0 ? 1 : -1);
-                        this.mesh.rotation.y += steerInput * turnRate * dt;
+                    if (Math.abs(this.speed) > 0.6) {
+                        const turnDir = this.speed >= 0 ? 1 : -1;
+                        const steerRate = (Keys.brake ? 2.85 : 2.25) * turnDir;
+                        if (Keys.left) this.mesh.rotation.y += steerRate * dt;
+                        if (Keys.right) this.mesh.rotation.y -= steerRate * dt;
                     }
 
                     const steps = 3;
                     const subDt = dt / steps;
-                    for (let s = 0; s < steps; s++) {
+                    for (let i = 0; i < steps; i++) {
                         this.mesh.position.x = THREE.MathUtils.clamp(
                             this.mesh.position.x + Math.sin(this.mesh.rotation.y) * this.speed * subDt,
                             -GAME_CONFIG.CITY_HALF_SIZE + 5,
@@ -1781,15 +1615,13 @@
                             -GAME_CONFIG.CITY_HALF_SIZE + 5,
                             GAME_CONFIG.CITY_HALF_SIZE - 5
                         );
-                        if (resolveCircleObstacleCollision(this.mesh.position, 2.05)) {
-                            this.speed *= 0.65;
-                        }
+                        resolveCircleObstacleCollision(this.mesh.position, 2.05);
                         keepVehicleOutsidePrison(this);
                     }
                     return;
                 }
 
-                // 2) 일반 시민 차량 순항 AI
+                // 2) 일반 시민 차량 AI
                 if (!this.isPolice) {
                     const cruiseSpeed = 14;
                     this.mesh.position.x += Math.sin(this.mesh.rotation.y) * cruiseSpeed * dt;
@@ -1803,7 +1635,7 @@
                 }
 
                 // 3) 경찰 전술 AI 유닛
-                if (GameState.isEscorting) return;
+                if (GameState.isEscorting || GameState.isReleasing) return;
                 if (this.isRoadblockUnit) {
                     this.speed = 0;
                     keepVehicleOutsidePrison(this);
@@ -1823,44 +1655,41 @@
                     return;
                 }
 
-                // 4대 경찰 포위 전술 목표 지점 계산
+                // 추격 목표 지점 계산 (4대 전술 역할 적용)
                 const targetObj = player.inVehicle ? player.inVehicle.mesh : player.mesh;
                 const targetPos = targetObj.position.clone();
                 const targetYaw = targetObj.rotation.y;
-                const targetSpd = player.inVehicle ? player.inVehicle.speed : 8;
+                const goalPos = targetPos.clone();
 
-                let aimPos = targetPos.clone();
                 if (PoliceTactics.empActiveTimer > 0) {
-                    // EMP 교란 중: 혼선 방향 이동
-                    aimPos.x += Math.sin(performance.now() * 0.005 + this.mesh.id) * 28;
-                    aimPos.z += Math.cos(performance.now() * 0.005 + this.mesh.id) * 28;
-                } else if (this.tacticRole === 'INTERCEPTOR') {
-                    // 전방 경로 예측 차단조
-                    const lead = Math.min(28, Math.max(10, Math.abs(targetSpd) * 0.65));
-                    aimPos.x += Math.sin(targetYaw) * lead;
-                    aimPos.z += Math.cos(targetYaw) * lead;
-                } else if (this.tacticRole === 'FLANKER_LEFT') {
-                    // 좌측 측면 포위조
-                    aimPos.x += Math.cos(targetYaw) * 4.2;
-                    aimPos.z -= Math.sin(targetYaw) * 4.2;
-                } else if (this.tacticRole === 'FLANKER_RIGHT') {
-                    // 우측 측면 포위조
-                    aimPos.x -= Math.cos(targetYaw) * 4.2;
-                    aimPos.z += Math.sin(targetYaw) * 4.2;
+                    // EMP 교란 시 방향 상실 감속
+                    this.mesh.rotation.y += 1.4 * dt;
+                    this.speed = Math.max(8, this.speed * 0.92);
+                } else {
+                    const role = this.tacticRole;
+                    if (role === 'INTERCEPTOR') {
+                        goalPos.x += Math.sin(targetYaw) * 24;
+                        goalPos.z += Math.cos(targetYaw) * 24;
+                    } else if (role === 'FLANKER_LEFT') {
+                        goalPos.x += Math.cos(targetYaw) * 4.5;
+                        goalPos.z -= Math.sin(targetYaw) * 4.5;
+                    } else if (role === 'FLANKER_RIGHT') {
+                        goalPos.x -= Math.cos(targetYaw) * 4.5;
+                        goalPos.z += Math.sin(targetYaw) * 4.5;
+                    }
+
+                    const dx = goalPos.x - this.mesh.position.x;
+                    const dz = goalPos.z - this.mesh.position.z;
+                    const desiredYaw = Math.atan2(dx, dz);
+                    this.mesh.rotation.y = lerpAngle(this.mesh.rotation.y, desiredYaw, dt * 4.5);
+
+                    const chaseMax = (this.isSwat ? 48 : 54) + GameState.wantedLevel * 2.5;
+                    this.speed = Math.min(chaseMax, this.speed + 36 * dt);
                 }
-
-                const dx = aimPos.x - this.mesh.position.x;
-                const dz = aimPos.z - this.mesh.position.z;
-                const desiredYaw = Math.atan2(dx, dz);
-                this.mesh.rotation.y = lerpAngle(this.mesh.rotation.y, desiredYaw, dt * 4.2);
-
-                const chaseTopSpeed = (this.isSwat ? 46 : 49) + GameState.wantedLevel * 2.2;
-                const targetChaseSpd = PoliceTactics.empActiveTimer > 0 ? 18 : chaseTopSpeed;
-                this.speed = THREE.MathUtils.lerp(this.speed, targetChaseSpd, dt * 2.8);
 
                 const steps = 3;
                 const subDt = dt / steps;
-                for (let s = 0; s < steps; s++) {
+                for (let i = 0; i < steps; i++) {
                     this.mesh.position.x = THREE.MathUtils.clamp(
                         this.mesh.position.x + Math.sin(this.mesh.rotation.y) * this.speed * subDt,
                         -GAME_CONFIG.CITY_HALF_SIZE + 6,
@@ -1875,15 +1704,44 @@
                     keepVehicleOutsidePrison(this);
                 }
 
-                // 포위 체포 게이지 상승 판정
+                // 포위 체포 게이지 상승
                 const finalDist = Math.hypot(targetPos.x - this.mesh.position.x, targetPos.z - this.mesh.position.z);
                 const playerSpeed = player.inVehicle ? Math.abs(player.inVehicle.speed) : 6;
-                if (finalDist < 11.5 && playerSpeed < 24 && PoliceTactics.empActiveTimer <= 0) {
+                if (finalDist < 11.5 && playerSpeed < 25 && PoliceTactics.empActiveTimer <= 0) {
                     GameState.isBeingArrestedThisFrame = true;
                     const flankingBonus = (this.tacticRole === 'FLANKER_LEFT' || this.tacticRole === 'FLANKER_RIGHT') ? 1.35 : 1.0;
                     GameState.arrestProgress = Math.min(100, GameState.arrestProgress + 25 * flankingBonus * dt);
                 }
             }
+        }
+
+        function spawnInitialVehicles() {
+            // 플레이어 시작 차량: 네온 슈퍼카 GT (교도소 방면 직선 대로 -160 위에 배치)
+            const heroCar = new Vehicle({
+                x: -160,
+                z: 120,
+                yaw: Math.PI,
+                color: 0x06b6d4,
+                isPolice: false,
+                maxSpeed: 64,
+                ownedByPlayer: true
+            });
+            player.enterVehicle(heroCar);
+
+            // 초기 순찰 경찰차 2대
+            new Vehicle({ x: -160, z: 35, yaw: 0, color: 0x1d4ed8, isPolice: true, maxSpeed: 54 });
+            new Vehicle({ x: -80, z: 90, yaw: Math.PI, color: 0x1d4ed8, isPolice: true, maxSpeed: 54 });
+
+            // 일반 시민 차량
+            const citizenConfigs = [
+                { x: -80, z: 20, yaw: 0, color: 0xf43f5e },
+                { x: 0, z: -60, yaw: Math.PI, color: 0x10b981 },
+                { x: 80, z: 40, yaw: Math.PI / 2, color: 0xf59e0b },
+                { x: 160, z: -120, yaw: -Math.PI / 2, color: 0x8b5cf6 },
+                { x: -240, z: 60, yaw: 0, color: 0xec4899 }
+            ];
+            citizenConfigs.forEach(cfg => new Vehicle({ ...cfg, isPolice: false, maxSpeed: 52 }));
+            assignPoliceTacticalRoles();
         }
 
         function resolveVehicleToVehicleCollisions() {
@@ -1904,11 +1762,10 @@
                         b.mesh.position.x += nx * overlap;
                         b.mesh.position.z += nz * overlap;
 
-                        // 플레이어가 경찰차와 강하게 충돌 시 수배 별 상승
-                        if (!GameState.isEscorting && !GameState.isJailed) {
+                        if (!GameState.isEscorting && !GameState.isJailed && !GameState.isReleasing) {
                             const playerInvolved = (a.driver === player && b.isPolice) || (b.driver === player && a.isPolice);
                             const copUnit = a.isPolice ? a : b;
-                            if (playerInvolved && copUnit.ramCooldown <= 0 && Math.abs(player.inVehicle.speed) > 18) {
+                            if (playerInvolved && copUnit.ramCooldown <= 0 && player.inVehicle && Math.abs(player.inVehicle.speed) > 18) {
                                 copUnit.ramCooldown = 6.0;
                                 addWantedLevel(1, '💥 경찰 순찰차 추돌! (+1★)', '공무집행방해로 수배 레벨이 상승했습니다!');
                             }
@@ -1935,13 +1792,12 @@
             for (const off of spawnOffsets) {
                 const candX = THREE.MathUtils.clamp(pPos.x + off.dx, -240, 240);
                 const candZ = THREE.MathUtils.clamp(pPos.z + off.dz, -240, 240);
-                // 교도소 부지 내부 스폰 제외
                 if (!(candX > -236 && candX < -164 && candZ > -236 && candZ < -164)) {
                     chosen = { x: candX, z: candZ };
                     break;
                 }
             }
-            const unit = new Vehicle({
+            return new Vehicle({
                 x: chosen.x,
                 z: chosen.z,
                 yaw: Math.PI,
@@ -1950,7 +1806,6 @@
                 isSwat,
                 maxSpeed: isSwat ? 48 : 54
             });
-            return unit;
         }
 
         function assignPoliceTacticalRoles() {
@@ -1964,7 +1819,7 @@
         }
 
         function triggerTacticalJammer() {
-            if (!GameState.gameStarted || GameState.isEscorting || GameState.isJailed) return;
+            if (!GameState.gameStarted || GameState.isEscorting || GameState.isJailed || GameState.isReleasing) return;
             if (PoliceTactics.empCooldown > 0) {
                 showToast('⚡ 전술교란 재충전 중', `${PoliceTactics.empCooldown.toFixed(1)}초 후 다시 사용할 수 있습니다.`);
                 return;
@@ -1983,11 +1838,9 @@
             const bx = THREE.MathUtils.clamp(targetObj.position.x + Math.sin(yaw) * 68, -220, 220);
             const bz = THREE.MathUtils.clamp(targetObj.position.z + Math.cos(yaw) * 68, -220, 220);
 
-            // 교도소 부지 내부에는 도로 봉쇄 설치 안 함
             if (bx > -236 && bx < -164 && bz > -236 && bz < -164) return;
 
             const group = new THREE.Group();
-            // 노란색 스파이크 스트립
             const spike = new THREE.Mesh(
                 new THREE.BoxGeometry(7.2, 0.18, 1.4),
                 new THREE.MeshBasicMaterial({ color: 0xfacc15 })
@@ -1995,7 +1848,6 @@
             spike.position.set(-1.8, 0.12, 0);
             group.add(spike);
 
-            // 초록색 통과 틈새 안전 콘
             const cone = new THREE.Mesh(
                 new THREE.ConeGeometry(0.45, 1.2, 8),
                 new THREE.MeshBasicMaterial({ color: 0x22c55e })
@@ -2040,9 +1892,8 @@
                 }
             }
 
-            if (GameState.isEscorting || GameState.isJailed || GameState.policeGraceTimer > 0) return;
+            if (GameState.isEscorting || GameState.isJailed || GameState.isReleasing || GameState.policeGraceTimer > 0) return;
 
-            // 시간에 따른 경찰 증원 및 수배 상승
             PoliceTactics.escalationTimer += dt;
             if (PoliceTactics.escalationTimer >= 16.0) {
                 PoliceTactics.escalationTimer = 0;
@@ -2059,7 +1910,6 @@
                 }
             }
 
-            // 수배 ★3 이상 시 전방 도로 봉쇄 생성
             if (GameState.wantedLevel >= 3) {
                 PoliceTactics.roadblockCooldown -= dt;
                 if (PoliceTactics.roadblockCooldown <= 0 && !PoliceTactics.activeRoadblock) {
@@ -2068,7 +1918,6 @@
                 }
             }
 
-            // 도로 봉쇄 스파이크 판정
             if (PoliceTactics.activeRoadblock) {
                 const rb = PoliceTactics.activeRoadblock;
                 rb.life -= dt;
@@ -2096,7 +1945,6 @@
                 }
             }
 
-            // 전술 상태 배너 표시
             const tb = document.getElementById('tactic-banner');
             const tt = document.getElementById('tactic-text');
             if (tb && tt) {
@@ -2115,11 +1963,11 @@
 
         /**
          * ============================================================================
-         * 9. 도시 범죄/위반 행위 감지 (과속 단속, 소화전·바리케이드 파괴, 스턴트 점프)
+         * 9. 도시 범죄/위반 행위 감지 (과속 단속, 소화전·바리케이드 파괴, 무단침입 방지)
          * ============================================================================
          */
         function updateCityOffenses(dt) {
-            if (GameState.isEscorting || GameState.isJailed) return;
+            if (GameState.isEscorting || GameState.isJailed || GameState.isReleasing) return;
             const pPos = player.inVehicle ? player.inVehicle.mesh.position : player.mesh.position;
 
             // 비수감 상태에서 교도소 내부 구역 무단 침입 시 정문 밖 차도로 밀어냄
@@ -2134,7 +1982,6 @@
                 return;
             }
 
-            // 과속 단속 카메라
             speedCameras.forEach(cam => {
                 if (cam.cooldown > 0) cam.cooldown -= dt;
                 const d = Math.hypot(pPos.x - cam.x, pPos.z - cam.z);
@@ -2146,7 +1993,6 @@
                 }
             });
 
-            // 소화전 파괴
             hydrants.forEach(h => {
                 if (h.broken) return;
                 if (Math.hypot(pPos.x - h.x, pPos.z - h.z) < 2.3) {
@@ -2157,7 +2003,6 @@
                 }
             });
 
-            // 도로 바리케이드 파괴
             barricades.forEach(b => {
                 if (b.broken) return;
                 if (Math.hypot(pPos.x - b.x, pPos.z - b.z) < 3.0) {
@@ -2171,7 +2016,7 @@
 
         /**
          * ============================================================================
-         * 10. 체포 & 7단계 실제 교도소 신입수용 입소 절차 + 자동 석방(수배 ★1 초기화)
+         * 10. 체포 & 7단계 실제 교도소 입소 절차 + 5단계 직접 걸어 나오는 출소 절차
          * ============================================================================
          */
         let escortCruiser = null;
@@ -2195,7 +2040,6 @@
             escortOfficerMesh.visible = false;
             scene.add(escortOfficerMesh);
 
-            // 교도소 내부 인솔 교도관 & 접수실 행정 교도관
             prisonGuardMesh = createHumanoidMesh('CORRECTIONAL');
             prisonGuardMesh.visible = false;
             scene.add(prisonGuardMesh);
@@ -2271,8 +2115,17 @@
             return { pos, yaw };
         }
 
+        function setEscortBarUI(title, sub, progressRatio) {
+            const titleEl = document.getElementById('escort-title');
+            const subEl = document.getElementById('escort-sub');
+            const fillEl = document.getElementById('escort-progress-fill');
+            if (titleEl) titleEl.textContent = title;
+            if (subEl) subEl.textContent = sub;
+            if (fillEl) fillEl.style.width = `${Math.round(THREE.MathUtils.clamp(progressRatio, 0, 1) * 100)}%`;
+        }
+
         function startArrestEscort() {
-            if (GameState.isEscorting || GameState.isJailed) return;
+            if (GameState.isEscorting || GameState.isJailed || GameState.isReleasing) return;
             if (player.inVehicle) {
                 player.inVehicle.speed = 0;
                 player.exitVehicle();
@@ -2286,7 +2139,6 @@
             GameState.arrestProgress = 0;
             GameState.mugshotTaken = false;
             GameState.profileShotTaken = false;
-            PrisonWorld.gatesTargetOpen = false;
 
             const arrestBox = document.getElementById('arrest-box');
             if (arrestBox) arrestBox.style.display = 'none';
@@ -2294,9 +2146,8 @@
             if (PrisonWorld.belongingsBoxMesh) PrisonWorld.belongingsBoxMesh.visible = false;
             if (PrisonWorld.detectorLedMat) PrisonWorld.detectorLedMat.color.setHex(0x38bdf8);
 
-            // 호송 순찰차를 가장 가까운 일반 도로 위에 대기
             const roadX = roadCoords.reduce((p, c) => Math.abs(c - player.mesh.position.x) < Math.abs(p - player.mesh.position.x) ? c : p);
-            const cruiserZ = THREE.MathUtils.clamp(player.mesh.position.z + 5.5, -245, 245);
+            const cruiserZ = THREE.MathUtils.clamp(player.mesh.position.z + 6.0, -245, 245);
             escortCruiser.mesh.visible = true;
             escortCruiser.mesh.position.set(roadX, 0, cruiserZ);
             escortCruiser.mesh.rotation.y = Math.PI;
@@ -2305,6 +2156,7 @@
             escortOfficerMesh.position.set(player.mesh.position.x + 1.05, 0, player.mesh.position.z);
             player.mesh.visible = true;
             if (player.mesh.userData.handcuffs) player.mesh.userData.handcuffs.visible = true;
+            if (player.mesh.userData.bindingRope) player.mesh.userData.bindingRope.visible = true;
 
             GameState.escortStartPos.copy(player.mesh.position);
             GameState.escortTargetPos.set(roadX - 1.3, 0, cruiserZ);
@@ -2312,32 +2164,39 @@
 
             const escortBar = document.getElementById('escort-bar');
             if (escortBar) escortBar.style.display = 'block';
+            setEscortBarUI('👮 [1/7] 현장 체포 · 수갑 및 포승줄 결박 중...', '상체와 손목에 포승줄을 묶은 뒤 호송 순찰차로 연행합니다.', 0.05);
             soundManager.playTone(320, 0.25, 'sawtooth', 0.08);
-            showToast('🚨 경찰 체포 완료!', '수갑을 채운 뒤 교도소 신입수용 입소 절차를 시작합니다.');
+            showToast('🚨 경찰 체포 완료!', '수갑과 포승줄로 결박한 뒤 교도소 입소 절차를 시작합니다.');
         }
 
         function updateEscortAnimation(dt) {
             if (!GameState.isEscorting) return;
             GameState.escortTimer += dt;
 
-            const titleEl = document.getElementById('escort-title');
-            const subEl = document.getElementById('escort-sub');
-
             if (GameState.escortStage === 1) {
-                titleEl.textContent = '👮 [1/7] 현장 체포 및 수갑 집행 중...';
-                subEl.textContent = '수갑을 채운 뒤 일반 도로에 대기 중인 호송 순찰차로 연행합니다.';
-                const rawT = Math.min(1, GameState.escortTimer / 2.4);
-                const t = easeInOutCubic(rawT);
-                player.mesh.position.lerpVectors(GameState.escortStartPos, GameState.escortTargetPos, t);
-                const walkYaw = Math.atan2(
-                    GameState.escortTargetPos.x - GameState.escortStartPos.x,
-                    GameState.escortTargetPos.z - GameState.escortStartPos.z
+                const dur = 3.4;
+                const rawT = Math.min(1, GameState.escortTimer / dur);
+                setEscortBarUI(
+                    '👮 [1/7] 현장 체포 · 수갑 및 포승줄 결박 연행',
+                    '가슴·허리·손목에 포승줄을 묶은 상태로 도로 위 호송 순찰차까지 연행합니다.',
+                    (0 + rawT) / 7
                 );
-                player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, walkYaw, dt * 8);
-                escortOfficerMesh.position.set(player.mesh.position.x + 1.0, 0, player.mesh.position.z);
-                escortOfficerMesh.rotation.y = lerpAngle(escortOfficerMesh.rotation.y, walkYaw, dt * 8);
-                animateWalkingLimbs(player.mesh, GameState.escortTimer, true);
-                animateWalkingLimbs(escortOfficerMesh, GameState.escortTimer, false);
+                if (rawT < 0.26) {
+                    resetWalkingLimbs(player.mesh, true);
+                    resetWalkingLimbs(escortOfficerMesh, false);
+                } else {
+                    const walkT = easeInOutCubic((rawT - 0.26) / 0.74);
+                    player.mesh.position.lerpVectors(GameState.escortStartPos, GameState.escortTargetPos, walkT);
+                    const walkYaw = Math.atan2(
+                        GameState.escortTargetPos.x - GameState.escortStartPos.x,
+                        GameState.escortTargetPos.z - GameState.escortStartPos.z
+                    );
+                    player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, walkYaw, dt * 8);
+                    escortOfficerMesh.position.set(player.mesh.position.x + 1.0, 0, player.mesh.position.z - 0.2);
+                    escortOfficerMesh.rotation.y = lerpAngle(escortOfficerMesh.rotation.y, walkYaw, dt * 8);
+                    animateWalkingLimbs(player.mesh, GameState.escortTimer, true);
+                    animateWalkingLimbs(escortOfficerMesh, GameState.escortTimer, false);
+                }
                 if (rawT >= 1) {
                     resetWalkingLimbs(player.mesh, true);
                     resetWalkingLimbs(escortOfficerMesh, false);
@@ -2347,8 +2206,11 @@
                     escortOfficerMesh.visible = false;
                 }
             } else if (GameState.escortStage === 2) {
-                titleEl.textContent = '🚓 [2/7] 일반 도로 경로로 교도소 압송 중...';
-                subEl.textContent = '교차로 도로망을 따라 네온 시티 교도소 정문 앞 도로 연석에 도착합니다.';
+                setEscortBarUI(
+                    '🚓 [2/7] 일반 도로 경로로 교도소 압송 중...',
+                    '교차로 도로망을 따라 네온 시티 교도소 정문 앞 도로 연석에 도착합니다.',
+                    (1 + Math.min(0.95, GameState.escortTimer / 4.5)) / 7
+                );
                 if (GameState.escortWaypoints.length > 0) {
                     const wp = GameState.escortWaypoints[0];
                     const dx = wp.x - escortCruiser.mesh.position.x;
@@ -2359,32 +2221,37 @@
                     } else {
                         const desiredYaw = Math.atan2(dx, dz);
                         escortCruiser.mesh.rotation.y = lerpAngle(escortCruiser.mesh.rotation.y, desiredYaw, dt * 7);
-                        const moveSpd = dist < 10 ? 22 : 44;
+                        const moveSpd = dist < 10 ? 22 : 42;
                         escortCruiser.mesh.position.x += (dx / dist) * moveSpd * dt;
                         escortCruiser.mesh.position.z += (dz / dist) * moveSpd * dt;
                     }
                     player.mesh.position.copy(escortCruiser.mesh.position);
                 } else {
-                    // 정문 도착 -> 교도관 인계 후 신입 입소 접수대로 이동
                     GameState.escortStage = 3;
                     GameState.escortTimer = 0;
                     escortCruiser.mesh.visible = false;
                     player.mesh.visible = true;
                     prisonGuardMesh.visible = true;
+                    if (player.mesh.userData.handcuffs) player.mesh.userData.handcuffs.visible = true;
+                    if (player.mesh.userData.bindingRope) player.mesh.userData.bindingRope.visible = true;
                     player.mesh.position.set(-200.6, 0, -165.5);
-                    prisonGuardMesh.position.set(-199.3, 0, -165.5);
+                    prisonGuardMesh.position.set(-199.3, 0, -165.7);
                 }
             } else if (GameState.escortStage === 3) {
-                titleEl.textContent = '📋 [3/7] 교도관 인계 · 영치품 보관 및 수용번호 [2048] 부여';
-                subEl.textContent = '신입 입소 접수대에서 소지품(선글라스·영치품)을 보관하고 수용지휘서를 대조합니다.';
-                const rawT = Math.min(1, GameState.escortTimer / 3.6);
+                const dur = 4.2;
+                const rawT = Math.min(1, GameState.escortTimer / dur);
+                setEscortBarUI(
+                    '📋 [3/7] 교도관 인계 · 포승줄 해제 및 영치품 보관 (2048번)',
+                    '신입 입소 접수대에서 포승줄과 수갑을 풀고 소지품(선글라스)을 영치함에 반납합니다.',
+                    (2 + rawT) / 7
+                );
                 const path = [
                     new THREE.Vector3(-200.6, 0, -165.5),
                     new THREE.Vector3(-200.6, 0, -178.0),
                     new THREE.Vector3(-213.0, 0, -181.6)
                 ];
-                if (rawT < 0.65) {
-                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.65);
+                if (rawT < 0.62) {
+                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.62);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
                     prisonGuardMesh.position.set(pos.x + 1.25, 0, pos.z + 0.35);
@@ -2399,7 +2266,7 @@
                     resetWalkingLimbs(player.mesh, false);
                     resetWalkingLimbs(prisonGuardMesh, false);
 
-                    // 수갑 해제 및 선글라스 영치품 보관함 반납
+                    if (player.mesh.userData.bindingRope) player.mesh.userData.bindingRope.visible = false;
                     if (player.mesh.userData.handcuffs) player.mesh.userData.handcuffs.visible = false;
                     if (player.mesh.userData.shades) player.mesh.userData.shades.visible = false;
                     if (PrisonWorld.belongingsBoxMesh && !PrisonWorld.belongingsBoxMesh.visible) {
@@ -2412,24 +2279,27 @@
                     GameState.escortTimer = 0;
                 }
             } else if (GameState.escortStage === 4) {
-                titleEl.textContent = '📸 [4/7] 신장 측정 및 수용기록부 정면·측면 머그샷 촬영';
-                subEl.textContent = '수용번호 [2048] 팻말을 들고 정면 및 우측면 수용기록 사진을 촬영합니다.';
-                const rawT = Math.min(1, GameState.escortTimer / 3.8);
+                const dur = 4.2;
+                const rawT = Math.min(1, GameState.escortTimer / dur);
+                setEscortBarUI(
+                    '📸 [4/7] 신장 측정 및 수용기록부 정면·측면 머그샷 촬영',
+                    '수용번호 [2048] 팻말을 들고 정면 및 우측면 수용기록 사진을 촬영합니다.',
+                    (3 + rawT) / 7
+                );
                 const path = [
                     new THREE.Vector3(-213.0, 0, -181.6),
                     new THREE.Vector3(-198.0, 0, -182.5),
                     new THREE.Vector3(-186.0, 0, -185.3)
                 ];
-                if (rawT < 0.48) {
-                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.48);
+                if (rawT < 0.45) {
+                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.45);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
                     prisonGuardMesh.position.set(pos.x - 1.3, 0, pos.z + 0.6);
                     prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, yaw, dt * 8);
                     animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
                     animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
-                } else if (rawT < 0.74) {
-                    // 정면 머그샷 촬영
+                } else if (rawT < 0.72) {
                     player.mesh.position.set(-186.0, 0, -185.3);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, 0, dt * 9);
                     prisonGuardMesh.position.set(-187.4, 0, -182.0);
@@ -2438,16 +2308,15 @@
                     resetWalkingLimbs(prisonGuardMesh, false);
                     if (player.mesh.userData.placard) player.mesh.userData.placard.visible = true;
 
-                    if (rawT > 0.62 && !GameState.mugshotTaken) {
+                    if (rawT > 0.60 && !GameState.mugshotTaken) {
                         GameState.mugshotTaken = true;
                         triggerCameraFlash();
                         soundManager.playTone(880, 0.11, 'square', 0.08);
                     }
                 } else {
-                    // 우측면(90도 회전) 머그샷 촬영
                     player.mesh.position.set(-186.0, 0, -185.3);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, Math.PI * 0.5, dt * 9);
-                    if (rawT > 0.86 && !GameState.profileShotTaken) {
+                    if (rawT > 0.85 && !GameState.profileShotTaken) {
                         GameState.profileShotTaken = true;
                         triggerCameraFlash();
                         soundManager.playTone(920, 0.11, 'square', 0.08);
@@ -2459,26 +2328,28 @@
                     GameState.escortTimer = 0;
                 }
             } else if (GameState.escortStage === 5) {
-                titleEl.textContent = '🔵 [5/7] 환복실 이동 · 대한민국 청색 수용자복 및 고무신 지급';
-                subEl.textContent = '환복 부스에서 청색 수용자복(2048번)으로 갈아입고 관물 보급품을 수령합니다.';
-                const rawT = Math.min(1, GameState.escortTimer / 3.8);
+                const dur = 4.2;
+                const rawT = Math.min(1, GameState.escortTimer / dur);
+                setEscortBarUI(
+                    '🔵 [5/7] 환복실 이동 · 대한민국 청색 수용자복 및 고무신 지급',
+                    '환복 부스에서 청색 수용자복(2048번)으로 갈아입고 관물 보급품을 수령합니다.',
+                    (4 + rawT) / 7
+                );
                 if (rawT < 0.38) {
-                    // 환복실 안으로 입장
                     const pathIn = [
                         new THREE.Vector3(-186.0, 0, -185.3),
-                        new THREE.Vector3(-206.0, 0, -189.5),
-                        new THREE.Vector3(-215.5, 0, -192.6),
-                        new THREE.Vector3(-221.5, 0, -194.2)
+                        new THREE.Vector3(-206.0, 0, -188.2),
+                        new THREE.Vector3(-215.5, 0, -191.2),
+                        new THREE.Vector3(-221.5, 0, -192.2)
                     ];
                     const { pos, yaw } = walkAlongSequence(pathIn, rawT / 0.38);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
-                    prisonGuardMesh.position.set(-214.2, 0, -192.5);
+                    prisonGuardMesh.position.set(-214.2, 0, -191.0);
                     prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, -Math.PI * 0.5, dt * 8);
                     animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
                     animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
-                } else if (rawT < 0.65) {
-                    // 부스 내부에서 환복 진행
+                } else if (rawT < 0.66) {
                     resetWalkingLimbs(player.mesh, false);
                     resetWalkingLimbs(prisonGuardMesh, false);
                     if (player.outfit !== 'PRISONER') {
@@ -2486,14 +2357,13 @@
                         soundManager.playTone(520, 0.15, 'triangle', 0.06);
                     }
                 } else {
-                    // 청색 수용자복 착용 후 관물 보급품 들고 환복실에서 나옴
                     if (player.mesh.userData.beddingKit) player.mesh.userData.beddingKit.visible = true;
                     const pathOut = [
-                        new THREE.Vector3(-221.5, 0, -194.2),
-                        new THREE.Vector3(-215.5, 0, -192.6),
-                        new THREE.Vector3(-208.0, 0, -194.5)
+                        new THREE.Vector3(-221.5, 0, -192.2),
+                        new THREE.Vector3(-215.5, 0, -191.2),
+                        new THREE.Vector3(-206.5, 0, -192.5)
                     ];
-                    const { pos, yaw } = walkAlongSequence(pathOut, (rawT - 0.65) / 0.35);
+                    const { pos, yaw } = walkAlongSequence(pathOut, (rawT - 0.66) / 0.34);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
                     animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
@@ -2503,31 +2373,37 @@
                     GameState.escortTimer = 0;
                 }
             } else if (GameState.escortStage === 6) {
-                titleEl.textContent = '📡 [6/7] 문형 금속탐지기 보안 검색 및 외곽 철창 통과';
-                subEl.textContent = '보안 검색대를 통과하며 금지 물품 소지 여부를 최종 확인합니다.';
-                const rawT = Math.min(1, GameState.escortTimer / 2.5);
-                const openT = easeInOutCubic(Math.min(1, rawT / 0.65));
-                if (PrisonWorld.outerGateMesh) {
-                    PrisonWorld.outerGateMesh.position.x = THREE.MathUtils.lerp(-200, -189.5, openT);
-                }
+                const dur = 3.8;
+                const rawT = Math.min(1, GameState.escortTimer / dur);
+                setEscortBarUI(
+                    '📡 [6/7] 보안검색대 및 수용동 복도 3중 보안 철창 통과',
+                    '문형 금속탐지기를 지나 복도에 설치된 3겹의 보안 철창 게이트를 차례로 통과합니다.',
+                    (5 + rawT) / 7
+                );
+                const openT = easeInOutCubic(Math.min(1, rawT / 0.55));
+                PrisonWorld.corridorGates.forEach((cg, idx) => {
+                    const dir = idx % 2 === 0 ? 1 : -1;
+                    cg.position.x = THREE.MathUtils.lerp(-200, -200 + dir * 9.8, openT);
+                });
                 if (PrisonWorld.gateMesh) {
-                    PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-200, -188.5, openT);
+                    PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-200, -189.2, openT);
                 }
 
                 const path = [
-                    new THREE.Vector3(-208.0, 0, -194.5),
-                    new THREE.Vector3(-200.0, 0, -197.5),
-                    new THREE.Vector3(-200.0, 0, -203.2)
+                    new THREE.Vector3(-206.5, 0, -192.5),
+                    new THREE.Vector3(-200.0, 0, -194.2),
+                    new THREE.Vector3(-200.0, 0, -200.5),
+                    new THREE.Vector3(-200.0, 0, -206.2)
                 ];
                 const { pos, yaw } = walkAlongSequence(path, rawT);
                 player.mesh.position.copy(pos);
                 player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
-                prisonGuardMesh.position.set(-197.2, 0, Math.min(-196.0, pos.z + 1.8));
+                prisonGuardMesh.position.set(-197.6, 0, Math.min(-193.5, pos.z + 2.0));
                 prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, Math.PI, dt * 8);
                 animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
                 animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
 
-                if (rawT > 0.45 && PrisonWorld.detectorLedMat) {
+                if (rawT > 0.25 && PrisonWorld.detectorLedMat) {
                     PrisonWorld.detectorLedMat.color.setHex(0x22c55e);
                 }
                 if (rawT >= 1) {
@@ -2535,19 +2411,23 @@
                     GameState.escortTimer = 0;
                 }
             } else if (GameState.escortStage === 7) {
-                titleEl.textContent = '🔒 [7/7] 제1수용동 감방 입실 및 이중 강철 철창 시건';
-                subEl.textContent = '교도관 인솔 하에 감방 안으로 입실하고 2겹 강철 철창이 잠깁니다.';
-                const rawT = Math.min(1, GameState.escortTimer / 2.8);
+                const dur = 3.8;
+                const rawT = Math.min(1, GameState.escortTimer / dur);
+                setEscortBarUI(
+                    '🔒 [7/7] 제1수용동 102호 입실 · 단겹 방문 및 복도 3중 철창 시건',
+                    '102호 감방에 입실한 뒤 단겹 감방 방문과 복도의 3중 보안 철창이 모두 잠깁니다.',
+                    (6 + rawT) / 7
+                );
                 const path = [
-                    new THREE.Vector3(-200.0, 0, -203.2),
-                    new THREE.Vector3(-200.0, 0, -209.0),
+                    new THREE.Vector3(-200.0, 0, -206.2),
+                    new THREE.Vector3(-200.0, 0, -210.5),
                     new THREE.Vector3(PrisonWorld.cellX, 0, PrisonWorld.cellZ)
                 ];
-                if (rawT < 0.62) {
-                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.62);
+                if (rawT < 0.56) {
+                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.56);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
-                    prisonGuardMesh.position.set(-196.4, 0, -205.6);
+                    prisonGuardMesh.position.set(-196.4, 0, -206.4);
                     prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, Math.PI * 1.15, dt * 8);
                     animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
                     animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
@@ -2558,13 +2438,14 @@
                     resetWalkingLimbs(player.mesh, false);
                     resetWalkingLimbs(prisonGuardMesh, false);
 
-                    const closeT = easeInOutCubic((rawT - 0.62) / 0.38);
+                    const closeT = easeInOutCubic((rawT - 0.56) / 0.44);
                     if (PrisonWorld.gateMesh) {
-                        PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-188.5, -200, closeT);
+                        PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-189.2, -200, closeT);
                     }
-                    if (PrisonWorld.outerGateMesh) {
-                        PrisonWorld.outerGateMesh.position.x = THREE.MathUtils.lerp(-189.5, -200, closeT);
-                    }
+                    PrisonWorld.corridorGates.forEach((cg, idx) => {
+                        const dir = idx % 2 === 0 ? 1 : -1;
+                        cg.position.x = THREE.MathUtils.lerp(-200 + dir * 9.8, -200, closeT);
+                    });
                 }
                 if (rawT >= 1) {
                     GameState.isEscorting = false;
@@ -2576,42 +2457,203 @@
                     document.getElementById('escort-bar').style.display = 'none';
                     document.getElementById('jail-panel').style.display = 'block';
                     soundManager.playTone(140, 0.35, 'sawtooth', 0.1);
-                    showToast('🔒 교도소 수감 완료', '수용번호 2048번으로 제1수용동 이중 철창 감방에 수감되었습니다.');
+                    showToast('🔒 교도소 수감 완료', '수용번호 2048번으로 제1수용동 102호에 수감되었습니다.');
                 }
             }
         }
 
-        function releaseFromJail() {
-            if (!GameState.isJailed) return;
+        function startPrisonRelease() {
+            if (!GameState.isJailed || GameState.isReleasing) return;
             GameState.isJailed = false;
             GameState.jailTimer = 0;
-            GameState.wantedLevel = 1;
-            GameState.arrestProgress = 0;
-            PoliceTactics.escalationTimer = 0;
-            updateWantedStarsUI();
-            GameState.policeGraceTimer = 8.0;
-            PrisonWorld.gatesTargetOpen = true;
-
-            // 출소 후 정문 밖 도로(-200, -157.5)에 바로 탑승 가능한 사복 전용 대기 차량 배치
-            const hasCarOutsideGate = vehicles.some(v =>
-                !v.isPolice && !v.isRoadblockUnit &&
-                Math.hypot(v.mesh.position.x - (-200), v.mesh.position.z - (-157.5)) < 26
-            );
-            if (!hasCarOutsideGate) {
-                new Vehicle({
-                    x: -200,
-                    z: -157.5,
-                    yaw: Math.PI / 2,
-                    color: 0x38bdf8,
-                    isPolice: false,
-                    maxSpeed: 62,
-                    ownedByPlayer: true
-                });
-            }
+            GameState.isReleasing = true;
+            GameState.releaseStage = 1;
+            GameState.releaseTimer = 0;
 
             document.getElementById('jail-panel').style.display = 'none';
-            soundManager.playTone(520, 0.22, 'triangle', 0.08);
-            showToast('🔓 형기 만료 출소! (수배 ★1 초기화)', '이중 철창문이 열렸습니다! 출구 옆 초록색 [사복 환복소]를 거쳐 정문 앞 차량에 탑승하세요.');
+            const escortBar = document.getElementById('escort-bar');
+            if (escortBar) escortBar.style.display = 'block';
+
+            prisonGuardMesh.visible = true;
+            prisonGuardMesh.position.set(-196.6, 0, -206.3);
+            prisonGuardMesh.rotation.y = Math.PI;
+            player.mesh.visible = true;
+            resetWalkingLimbs(player.mesh, false);
+
+            soundManager.playTone(480, 0.2, 'triangle', 0.08);
+            showToast('🔓 형기 만료 출소 절차 개시!', '교도관의 안내에 따라 출소 수속을 밟고 교도소 밖으로 나갑니다.');
+        }
+
+        function updateReleaseAnimation(dt) {
+            if (!GameState.isReleasing) return;
+            GameState.releaseTimer += dt;
+
+            if (GameState.releaseStage === 1) {
+                const dur = 3.2;
+                const rawT = Math.min(1, GameState.releaseTimer / dur);
+                setEscortBarUI(
+                    '👮 [출소 1/5] 형기 만료 점호 및 102호 단겹 방문 개방',
+                    '교도관이 수용번호 2048번 만기 출소를 확인하고 단겹 감방 철창을 엽니다.',
+                    (0 + rawT) / 5
+                );
+                const openT = easeInOutCubic(Math.min(1, rawT / 0.7));
+                if (PrisonWorld.gateMesh) {
+                    PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-200, -189.2, openT);
+                }
+                player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, 0, dt * 6);
+                if (rawT >= 1) {
+                    GameState.releaseStage = 2;
+                    GameState.releaseTimer = 0;
+                }
+            } else if (GameState.releaseStage === 2) {
+                const dur = 4.2;
+                const rawT = Math.min(1, GameState.releaseTimer / dur);
+                setEscortBarUI(
+                    '🚪 [출소 2/5] 제1수용동 복도 3중 보안 철창 통과',
+                    '복도에 설치된 3겹의 보안 철창 게이트가 차례로 열리며 수용동을 나옵니다.',
+                    (1 + rawT) / 5
+                );
+                const openT = easeInOutCubic(Math.min(1, rawT / 0.45));
+                PrisonWorld.corridorGates.forEach((cg, idx) => {
+                    const dir = idx % 2 === 0 ? 1 : -1;
+                    cg.position.x = THREE.MathUtils.lerp(-200, -200 + dir * 9.8, openT);
+                });
+
+                const path = [
+                    new THREE.Vector3(PrisonWorld.cellX, 0, PrisonWorld.cellZ),
+                    new THREE.Vector3(-200.0, 0, -206.5),
+                    new THREE.Vector3(-200.0, 0, -198.5),
+                    new THREE.Vector3(-205.5, 0, -192.5)
+                ];
+                const { pos, yaw } = walkAlongSequence(path, rawT);
+                player.mesh.position.copy(pos);
+                player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
+                prisonGuardMesh.position.set(-197.4, 0, pos.z - 1.4);
+                prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, yaw, dt * 8);
+                animateWalkingLimbs(player.mesh, GameState.releaseTimer, false);
+                animateWalkingLimbs(prisonGuardMesh, GameState.releaseTimer, false);
+
+                if (rawT >= 1) {
+                    GameState.releaseStage = 3;
+                    GameState.releaseTimer = 0;
+                }
+            } else if (GameState.releaseStage === 3) {
+                const dur = 4.2;
+                const rawT = Math.min(1, GameState.releaseTimer / dur);
+                setEscortBarUI(
+                    '👔 [출소 3/5] 환복실 사복 환복 및 청색 수용자복 반납',
+                    '환복 부스에서 청색 수용자복(2048번)을 반납하고 원래의 사복으로 갈아입습니다.',
+                    (2 + rawT) / 5
+                );
+                if (rawT < 0.36) {
+                    const pathIn = [
+                        new THREE.Vector3(-205.5, 0, -192.5),
+                        new THREE.Vector3(-215.5, 0, -191.2),
+                        new THREE.Vector3(-221.5, 0, -192.2)
+                    ];
+                    const { pos, yaw } = walkAlongSequence(pathIn, rawT / 0.36);
+                    player.mesh.position.copy(pos);
+                    player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
+                    prisonGuardMesh.position.set(-214.5, 0, -190.5);
+                    prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, -Math.PI * 0.5, dt * 8);
+                    animateWalkingLimbs(player.mesh, GameState.releaseTimer, false);
+                    resetWalkingLimbs(prisonGuardMesh, false);
+                } else if (rawT < 0.68) {
+                    resetWalkingLimbs(player.mesh, false);
+                    if (player.outfit !== 'CIVILIAN') {
+                        player.setOutfit('CIVILIAN');
+                        if (player.mesh.userData.shades) player.mesh.userData.shades.visible = false;
+                        soundManager.playTone(600, 0.16, 'triangle', 0.06);
+                    }
+                } else {
+                    const pathOut = [
+                        new THREE.Vector3(-221.5, 0, -192.2),
+                        new THREE.Vector3(-215.5, 0, -190.5),
+                        new THREE.Vector3(-213.0, 0, -182.2)
+                    ];
+                    const { pos, yaw } = walkAlongSequence(pathOut, (rawT - 0.68) / 0.32);
+                    player.mesh.position.copy(pos);
+                    player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
+                    animateWalkingLimbs(player.mesh, GameState.releaseTimer, false);
+                }
+                if (rawT >= 1) {
+                    GameState.releaseStage = 4;
+                    GameState.releaseTimer = 0;
+                }
+            } else if (GameState.releaseStage === 4) {
+                const dur = 3.4;
+                const rawT = Math.min(1, GameState.releaseTimer / dur);
+                setEscortBarUI(
+                    '📦 [출소 4/5] 영치품 반환 및 만기 출소증 수령',
+                    '접수대에서 영치품(선글라스·소지품)을 돌려받고 출소 확인 절차를 마칩니다.',
+                    (3 + rawT) / 5
+                );
+                player.mesh.position.set(-213.0, 0, -182.2);
+                player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, Math.PI, dt * 8);
+                prisonGuardMesh.position.set(-210.4, 0, -181.5);
+                prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, Math.PI * 1.2, dt * 8);
+                resetWalkingLimbs(player.mesh, false);
+                resetWalkingLimbs(prisonGuardMesh, false);
+
+                if (rawT > 0.45) {
+                    if (PrisonWorld.belongingsBoxMesh) PrisonWorld.belongingsBoxMesh.visible = false;
+                    if (player.mesh.userData.shades && !player.mesh.userData.shades.visible) {
+                        player.mesh.userData.shades.visible = true;
+                        soundManager.playTone(720, 0.14, 'sine', 0.06);
+                    }
+                }
+                if (rawT >= 1) {
+                    GameState.releaseStage = 5;
+                    GameState.releaseTimer = 0;
+                }
+            } else if (GameState.releaseStage === 5) {
+                const dur = 4.2;
+                const rawT = Math.min(1, GameState.releaseTimer / dur);
+                setEscortBarUI(
+                    '🚶 [출소 5/5] 교도소 정문을 걸어 나와 바깥 도로로 출소 중...',
+                    '교도소 정문 보행자 통로를 직접 걸어 나와 바깥 도로 대기 차량 앞으로 이동합니다.',
+                    (4 + rawT) / 5
+                );
+                const pathOutGate = [
+                    new THREE.Vector3(-213.0, 0, -182.2),
+                    new THREE.Vector3(-200.5, 0, -178.0),
+                    new THREE.Vector3(-200.5, 0, -169.0),
+                    new THREE.Vector3(-200.5, 0, -163.5)
+                ];
+                const { pos, yaw } = walkAlongSequence(pathOutGate, rawT);
+                player.mesh.position.copy(pos);
+                player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
+                prisonGuardMesh.position.set(-198.2, 0, -170.5);
+                prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, 0, dt * 8);
+                animateWalkingLimbs(player.mesh, GameState.releaseTimer, false);
+                resetWalkingLimbs(prisonGuardMesh, false);
+
+                if (rawT >= 1) {
+                    resetWalkingLimbs(player.mesh, false);
+                    GameState.isReleasing = false;
+                    GameState.wantedLevel = 1;
+                    GameState.arrestProgress = 0;
+                    PoliceTactics.escalationTimer = 0;
+                    updateWantedStarsUI();
+                    GameState.policeGraceTimer = 10.0;
+                    prisonGuardMesh.visible = false;
+
+                    // 교도소 정문 앞 도로 연석에 출소자 탑승용 스포츠카 배치
+                    new Vehicle({
+                        x: -200,
+                        z: -159.5,
+                        yaw: Math.PI / 2,
+                        color: 0x22d3ee,
+                        isPolice: false,
+                        maxSpeed: 62,
+                        ownedByPlayer: true
+                    });
+
+                    document.getElementById('escort-bar').style.display = 'none';
+                    soundManager.playTone(660, 0.25, 'triangle', 0.08);
+                    showToast('🎉 만기 출소 완료! (수배 ★1 초기화)', '교도소 정문 밖으로 출소했습니다! 앞쪽 스포츠카에 [F] 키로 탑승하세요.');
+                }
+            }
         }
 
         /**
@@ -2628,7 +2670,7 @@
                 let lookTarget = new THREE.Vector3(pPos.x, 1.35, pPos.z);
 
                 if (GameState.escortStage === 1) {
-                    desiredCamPos.set(pPos.x - 4.8, 3.0, pPos.z + 5.2);
+                    desiredCamPos.set(pPos.x - 4.4, 2.8, pPos.z + 4.8);
                 } else if (GameState.escortStage === 2) {
                     const cPos = escortCruiser.mesh.position;
                     const cYaw = escortCruiser.mesh.rotation.y;
@@ -2641,14 +2683,41 @@
                     desiredCamPos.set(-186.0, 1.85, -181.2);
                     lookTarget.set(-186.0, 1.48, -185.6);
                 } else if (GameState.escortStage === 5) {
-                    desiredCamPos.set(-211.2, 2.7, -188.2);
-                    lookTarget.set(-218.5, 1.35, -193.5);
+                    desiredCamPos.set(-211.2, 2.7, -186.8);
+                    lookTarget.set(-218.5, 1.35, -192.0);
                 } else if (GameState.escortStage === 6) {
-                    desiredCamPos.set(-195.8, 2.5, -195.0);
-                    lookTarget.set(-200.0, 1.5, -200.5);
+                    desiredCamPos.set(-196.8, 2.6, -192.8);
+                    lookTarget.set(-200.0, 1.5, -203.5);
                 } else {
-                    desiredCamPos.set(-196.2, 2.7, -203.2);
+                    desiredCamPos.set(-196.4, 2.6, -204.6);
                     lookTarget.set(-200.0, 1.4, -212.5);
+                }
+
+                camera.position.lerp(desiredCamPos, Math.min(1, dt * 4.5));
+                camera.lookAt(lookTarget);
+                return;
+            }
+
+            if (GameState.isReleasing) {
+                const pPos = player.mesh.position;
+                let desiredCamPos = new THREE.Vector3();
+                let lookTarget = new THREE.Vector3(pPos.x, 1.35, pPos.z);
+
+                if (GameState.releaseStage === 1) {
+                    desiredCamPos.set(-196.5, 2.6, -205.0);
+                    lookTarget.set(-200.0, 1.4, -213.5);
+                } else if (GameState.releaseStage === 2) {
+                    desiredCamPos.set(-197.2, 2.7, -193.5);
+                    lookTarget.set(pPos.x, 1.4, pPos.z);
+                } else if (GameState.releaseStage === 3) {
+                    desiredCamPos.set(-211.2, 2.7, -186.8);
+                    lookTarget.set(-218.5, 1.35, -192.0);
+                } else if (GameState.releaseStage === 4) {
+                    desiredCamPos.set(-208.2, 2.5, -177.8);
+                    lookTarget.set(-213.0, 1.35, -183.5);
+                } else {
+                    desiredCamPos.set(-195.5, 3.2, -156.5);
+                    lookTarget.set(pPos.x, 1.4, pPos.z);
                 }
 
                 camera.position.lerp(desiredCamPos, Math.min(1, dt * 4.5));
@@ -2660,45 +2729,33 @@
             const targetPos = targetObj.position.clone();
             targetPos.y += player.inVehicle ? 1.8 : 1.6;
 
-            if (!GameState.isDraggingCamera && player.inVehicle && Math.abs(player.inVehicle.speed) > 2) {
-                const behindYaw = player.inVehicle.mesh.rotation.y + Math.PI;
-                GameState.cameraYaw = lerpAngle(GameState.cameraYaw, behindYaw, dt * 3.2);
-            }
-
-            // 교도소 건물 내부(지붕 y = 5.5~6.75 아래)에 있을 때 실내 카메라 높이 제한
-            const inPrisonRoof = targetPos.x > -232 && targetPos.x < -168 && targetPos.z > -232 && targetPos.z < -168;
-            if (inPrisonRoof) {
-                const indoorCam = new THREE.Vector3(
-                    targetPos.x + Math.sin(GameState.cameraYaw) * 4.8,
-                    3.6,
-                    targetPos.z + Math.cos(GameState.cameraYaw) * 4.8
-                );
-                indoorCam.x = THREE.MathUtils.clamp(indoorCam.x, -228, -172);
-                indoorCam.z = THREE.MathUtils.clamp(indoorCam.z, -228, -172);
-                camera.position.lerp(indoorCam, Math.min(1, dt * 8));
-                camera.lookAt(targetPos);
-                return;
-            }
-
             if (GameState.cameraMode === 2) {
-                // 클래식 탑다운 뷰
                 const topPos = new THREE.Vector3(targetPos.x, 46, targetPos.z + 18);
                 camera.position.lerp(topPos, Math.min(1, dt * 6));
                 camera.lookAt(targetPos);
                 return;
             }
 
-            const dist = GameState.cameraMode === 0 ? 11.5 : 18.0;
-            const height = GameState.cameraMode === 0 ? 4.8 : 7.5;
-            const camX = targetPos.x + Math.sin(GameState.cameraYaw) * dist;
-            const camZ = targetPos.z + Math.cos(GameState.cameraYaw) * dist;
-            const desiredPos = new THREE.Vector3(camX, targetPos.y + height, camZ);
+            const baseYaw = player.inVehicle ? targetObj.rotation.y + GameState.cameraYaw : GameState.cameraYaw;
+            const dist = GameState.cameraMode === 1 ? 16.5 : 10.5;
+            const height = GameState.cameraMode === 1 ? 6.8 : 4.4;
 
-            camera.position.lerp(desiredPos, Math.min(1, dt * 8));
+            const desiredPos = new THREE.Vector3(
+                targetPos.x - Math.sin(baseYaw) * dist,
+                targetPos.y + height,
+                targetPos.z - Math.cos(baseYaw) * dist
+            );
+
+            // 교도소 내부에 있을 때 천장(y = 5.5)을 뚫고 올라가지 않도록 보정
+            if (targetPos.x > -230 && targetPos.x < -170 && targetPos.z > -230 && targetPos.z < -170) {
+                desiredPos.y = Math.min(desiredPos.y, 4.3);
+            }
+
+            camera.position.lerp(desiredPos, Math.min(1, dt * 7.5));
             camera.lookAt(targetPos);
         }
 
-        let toastTimer = null;
+        let toastTimeout = null;
         function showToast(title, desc) {
             const box = document.getElementById('toast-box');
             const tEl = document.getElementById('toast-title');
@@ -2707,35 +2764,27 @@
             tEl.textContent = title;
             dEl.textContent = desc;
             box.style.display = 'block';
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
                 box.style.display = 'none';
             }, 3400);
         }
 
         function triggerCameraFlash() {
-            const fl = document.getElementById('camera-flash');
-            if (!fl) return;
-            fl.style.opacity = '0.9';
+            const flash = document.getElementById('camera-flash');
+            if (!flash) return;
+            flash.style.opacity = '0.92';
             setTimeout(() => {
-                fl.style.opacity = '0';
+                flash.style.opacity = '0';
             }, 90);
-        }
-
-        function addWantedLevel(amount, title, desc) {
-            if (GameState.isEscorting || GameState.isJailed) return;
-            GameState.wantedLevel = Math.min(5, GameState.wantedLevel + amount);
-            updateWantedStarsUI();
-            assignPoliceTacticalRoles();
-            soundManager.playTone(540, 0.18, 'square', 0.06);
-            if (title) showToast(title, desc);
         }
 
         function updateWantedStarsUI() {
             const el = document.getElementById('wanted-stars');
             if (!el) return;
-            const w = GameState.wantedLevel;
-            el.textContent = '★'.repeat(w) + '☆'.repeat(5 - w);
+            const filled = '★'.repeat(GameState.wantedLevel);
+            const empty = '☆'.repeat(Math.max(0, 5 - GameState.wantedLevel));
+            el.textContent = filled + empty;
         }
 
         function updateMoneyUI() {
@@ -2743,104 +2792,150 @@
             if (el) el.textContent = `$${GameState.money.toLocaleString()}`;
         }
 
+        function addWantedLevel(delta, title, desc) {
+            GameState.wantedLevel = THREE.MathUtils.clamp(GameState.wantedLevel + delta, 1, 5);
+            updateWantedStarsUI();
+            assignPoliceTacticalRoles();
+            soundManager.playTone(440 + GameState.wantedLevel * 60, 0.2, 'square', 0.06);
+            if (title) showToast(title, desc);
+        }
+
         const minimapCanvas = document.getElementById('minimap-canvas');
         const minimapCtx = minimapCanvas ? minimapCanvas.getContext('2d') : null;
 
-        function renderMinimap() {
-            if (!minimapCtx) return;
+        function drawMinimap() {
+            if (!minimapCtx || !player) return;
             const w = minimapCanvas.width;
             const h = minimapCanvas.height;
             minimapCtx.fillStyle = '#090f1e';
             minimapCtx.fillRect(0, 0, w, h);
 
-            const toMap = (coord) => ((coord + GAME_CONFIG.CITY_HALF_SIZE) / (GAME_CONFIG.CITY_HALF_SIZE * 2)) * w;
+            const mapCoord = (v) => ((v + 280) / 560) * w;
 
-            // 도로망
-            minimapCtx.strokeStyle = '#334155';
+            // 도로망 그리기
+            minimapCtx.strokeStyle = '#1e293b';
             minimapCtx.lineWidth = 3;
             roadCoords.forEach(rc => {
-                const m = toMap(rc);
+                const p = mapCoord(rc);
                 minimapCtx.beginPath();
-                minimapCtx.moveTo(m, 0);
-                minimapCtx.lineTo(m, h);
+                minimapCtx.moveTo(p, 0);
+                minimapCtx.lineTo(p, h);
                 minimapCtx.stroke();
 
                 minimapCtx.beginPath();
-                minimapCtx.moveTo(0, m);
-                minimapCtx.lineTo(w, m);
+                minimapCtx.moveTo(0, p);
+                minimapCtx.lineTo(w, p);
                 minimapCtx.stroke();
             });
 
-            // 북서쪽 교도소 구역
-            const pBox = toMap(-232);
-            const pSize = (64 / (GAME_CONFIG.CITY_HALF_SIZE * 2)) * w;
-            minimapCtx.fillStyle = 'rgba(56, 189, 248, 0.35)';
-            minimapCtx.fillRect(pBox, pBox, pSize, pSize);
+            // 북서쪽 교도소 단지 표시
+            const px1 = mapCoord(-232);
+            const pz1 = mapCoord(-232);
+            const pw = mapCoord(-168) - px1;
+            minimapCtx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+            minimapCtx.fillRect(px1, pz1, pw, pw);
+            minimapCtx.strokeStyle = '#38bdf8';
+            minimapCtx.lineWidth = 1;
+            minimapCtx.strokeRect(px1, pz1, pw, pw);
 
-            // 경찰 차량 점
+            // 경찰 차량 표시
             vehicles.forEach(v => {
-                if (v.isPolice) {
-                    minimapCtx.fillStyle = '#f43f5e';
-                    minimapCtx.beginPath();
-                    minimapCtx.arc(toMap(v.mesh.position.x), toMap(v.mesh.position.z), 2.6, 0, Math.PI * 2);
-                    minimapCtx.fill();
-                }
+                if (!v.isPolice) return;
+                minimapCtx.fillStyle = v.isSwat ? '#f97316' : '#ef4444';
+                minimapCtx.beginPath();
+                minimapCtx.arc(mapCoord(v.mesh.position.x), mapCoord(v.mesh.position.z), 3.2, 0, Math.PI * 2);
+                minimapCtx.fill();
             });
 
-            // 플레이어 점
+            // 플레이어 위치 표시
             const pPos = player.inVehicle ? player.inVehicle.mesh.position : player.mesh.position;
             minimapCtx.fillStyle = '#22c55e';
             minimapCtx.beginPath();
-            minimapCtx.arc(toMap(pPos.x), toMap(pPos.z), 3.4, 0, Math.PI * 2);
+            minimapCtx.arc(mapCoord(pPos.x), mapCoord(pPos.z), 4.0, 0, Math.PI * 2);
             minimapCtx.fill();
         }
 
         /**
          * ============================================================================
-         * 12. 월드 & 플레이어 / 차량 초기 스폰
+         * 12. 입력 이벤트 리스너 (키보드, 마우스 시점 회전, HUD 버튼, 모바일 터치)
          * ============================================================================
          */
-        let player = null;
-        if (scene) {
-            buildCityWorld();
-            player = new Player();
-            initEscortProps();
+        function handleVehicleToggle() {
+            if (!GameState.gameStarted || GameState.isEscorting || GameState.isJailed || GameState.isReleasing) return;
+            if (player.inVehicle) {
+                player.exitVehicle();
+                showToast('🚶 차량 하차', '도보 상태로 전환되었습니다.');
+                return;
+            }
 
-            // 시작 즉시 탑승하는 플레이어 전용 네온 슈퍼카 GT (교도소 방면 대로 북향 배치)
-            const starterSuperCar = new Vehicle({
-                x: -160,
-                z: -35,
-                yaw: Math.PI,
-                color: 0x06b6d4,
-                isPolice: false,
-                maxSpeed: 64,
-                ownedByPlayer: true
+            let closestVeh = null;
+            let minDist = 6.5;
+            vehicles.forEach(v => {
+                if (v.isRoadblockUnit) return;
+                const d = Math.hypot(v.mesh.position.x - player.mesh.position.x, v.mesh.position.z - player.mesh.position.z);
+                if (d < minDist) {
+                    minDist = d;
+                    closestVeh = v;
+                }
             });
-            player.enterVehicle(starterSuperCar);
-            GameState.cameraYaw = 0;
 
-            // 도시 일반 차량
-            new Vehicle({ x: -80, z: -60, yaw: 0, color: 0xfacc15, maxSpeed: 48 });
-            new Vehicle({ x: 0, z: 20, yaw: Math.PI / 2, color: 0xa855f7, maxSpeed: 54 });
-            new Vehicle({ x: 80, z: -90, yaw: Math.PI, color: 0x10b981, maxSpeed: 50 });
-            new Vehicle({ x: 160, z: 50, yaw: -Math.PI / 2, color: 0xf43f5e, maxSpeed: 56 });
-
-            // 초기 경찰 추격 순찰차 2대
-            spawnPoliceUnit(false);
-            spawnPoliceUnit(false);
-            assignPoliceTacticalRoles();
+            if (closestVeh) {
+                player.enterVehicle(closestVeh);
+            } else {
+                showToast('🚗 근처 차량 없음', '탑승할 수 있는 차량 가까이에서 [F] 키를 눌러주세요.');
+            }
         }
 
-        /**
-         * ============================================================================
-         * 13. 이벤트 리스너 (시작, 버튼, 키보드, 마우스, 모바일 터치, 리사이즈)
-         * ============================================================================
-         */
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') Keys.forward = true;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') Keys.backward = true;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') Keys.left = true;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') Keys.right = true;
+            if (e.code === 'Space') Keys.brake = true;
+
+            if (e.code === 'KeyF') handleVehicleToggle();
+            if (e.code === 'KeyE') triggerTacticalJammer();
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') Keys.forward = false;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') Keys.backward = false;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') Keys.left = false;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') Keys.right = false;
+            if (e.code === 'Space') Keys.brake = false;
+        });
+
+        // 마우스 드래그 카메라 시점 회전
+        canvasEl.addEventListener('pointerdown', (e) => {
+            GameState.isDraggingCamera = true;
+            GameState.lastPointerX = e.clientX;
+            GameState.lastPointerY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!GameState.isDraggingCamera) return;
+            const dx = e.clientX - GameState.lastPointerX;
+            GameState.lastPointerX = e.clientX;
+            GameState.lastPointerY = e.clientY;
+            GameState.cameraYaw -= dx * 0.0065;
+        });
+
+        window.addEventListener('pointerup', () => {
+            GameState.isDraggingCamera = false;
+        });
+
+        // 상단 HUD 버튼 이벤트
         document.getElementById('btn-start-game').addEventListener('click', () => {
             soundManager.init();
             GameState.gameStarted = true;
-            document.getElementById('start-screen').style.display = 'none';
-            showToast('🏎️ 도주 시작! (추격 유예 10초)', '10초 뒤 경찰 추격대가 포위 작전을 개시합니다!');
+            GameState.policeGraceTimer = 10.0;
+            const startScreen = document.getElementById('start-screen');
+            if (startScreen) startScreen.style.display = 'none';
+            soundManager.playTone(520, 0.2, 'triangle', 0.08);
+            showToast('🏎️ 추격전 시작! (수배 ★1)', '첫 10초 동안 경찰 추격이 유예됩니다. 도심을 질주하세요!');
         });
 
         document.getElementById('btn-emp').addEventListener('click', (e) => {
@@ -2857,128 +2952,61 @@
 
         document.getElementById('btn-time').addEventListener('click', (e) => {
             e.stopPropagation();
-            GameState.timeOfDay = (GameState.timeOfDay + 1) % 3;
-            applyTimeOfDayPreset();
+            setTimeOfDay((GameState.timeOfDay + 1) % 3);
         });
 
         document.getElementById('btn-radio').addEventListener('click', (e) => {
             e.stopPropagation();
-            soundManager.init();
             const isMuted = soundManager.toggleMute();
             e.currentTarget.textContent = isMuted ? '🔇 음소거' : '📻 사운드';
-            showToast(isMuted ? '🔇 사운드 꺼짐' : '📻 사운드 켜짐', isMuted ? '효과음이 음소거되었습니다.' : '추격전 사이렌 및 효과음이 활성화되었습니다.');
+            showToast(isMuted ? '🔇 사운드 꺼짐' : '📻 사운드 켜짐', isMuted ? '효과음 및 사이렌이 음소거되었습니다.' : '추격전 효과음이 재생됩니다.');
         });
 
-        function handleVehicleToggle() {
-            if (!GameState.gameStarted || GameState.isEscorting || GameState.isJailed) return;
-            if (player.inVehicle) {
-                player.exitVehicle();
-            } else {
-                // 출소 직후 사복 환복소 근처에서 [F] 키를 눌러도 즉시 사복 착용
-                if (player.outfit === 'PRISONER' && player.mesh.position.distanceTo(PrisonWorld.lockerPos) < 4.5) {
-                    player.changeToCivilianAfterRelease();
-                    return;
-                }
-                let nearest = null;
-                let minDist = 6.5;
-                vehicles.forEach(v => {
-                    if (v.isRoadblockUnit) return;
-                    const d = player.mesh.position.distanceTo(v.mesh.position);
-                    if (d < minDist) {
-                        minDist = d;
-                        nearest = v;
-                    }
-                });
-                if (nearest) {
-                    player.enterVehicle(nearest);
-                }
-            }
-        }
-
-        window.addEventListener('keydown', (e) => {
-            const code = e.code;
-            if (code === 'KeyW' || code === 'ArrowUp') Keys.forward = true;
-            if (code === 'KeyS' || code === 'ArrowDown') Keys.backward = true;
-            if (code === 'KeyA' || code === 'ArrowLeft') Keys.left = true;
-            if (code === 'KeyD' || code === 'ArrowRight') Keys.right = true;
-            if (code === 'Space') Keys.brake = true;
-            if (code === 'KeyF') handleVehicleToggle();
-            if (code === 'KeyE') triggerTacticalJammer();
-            if (code === 'KeyC') {
-                GameState.cameraMode = (GameState.cameraMode + 1) % 3;
-            }
-        });
-
-        window.addEventListener('keyup', (e) => {
-            const code = e.code;
-            if (code === 'KeyW' || code === 'ArrowUp') Keys.forward = false;
-            if (code === 'KeyS' || code === 'ArrowDown') Keys.backward = false;
-            if (code === 'KeyA' || code === 'ArrowLeft') Keys.left = false;
-            if (code === 'KeyD' || code === 'ArrowRight') Keys.right = false;
-            if (code === 'Space') Keys.brake = false;
-        });
-
-        // 마우스 시점 드래그 회전
-        canvas.addEventListener('pointerdown', (e) => {
-            GameState.isDraggingCamera = true;
-            GameState.lastPointerX = e.clientX;
-            GameState.lastPointerY = e.clientY;
-        });
-        window.addEventListener('pointermove', (e) => {
-            if (!GameState.isDraggingCamera) return;
-            const dx = e.clientX - GameState.lastPointerX;
-            GameState.lastPointerX = e.clientX;
-            GameState.cameraYaw -= dx * 0.0065;
-        });
-        window.addEventListener('pointerup', () => {
-            GameState.isDraggingCamera = false;
-        });
-
-        // 모바일 터치 버튼 바인딩
+        // 모바일 터치 컨트롤 바인딩
         function bindHoldButton(id, keyName) {
             const btn = document.getElementById(id);
             if (!btn) return;
-            const start = (e) => { e.preventDefault(); Keys[keyName] = true; };
-            const end = (e) => { e.preventDefault(); Keys[keyName] = false; };
-            btn.addEventListener('touchstart', start, { passive: false });
-            btn.addEventListener('touchend', end, { passive: false });
-            btn.addEventListener('mousedown', start);
-            btn.addEventListener('mouseup', end);
-            btn.addEventListener('mouseleave', end);
+            const setVal = (val) => (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                Keys[keyName] = val;
+            };
+            btn.addEventListener('pointerdown', setVal(true));
+            btn.addEventListener('pointerup', setVal(false));
+            btn.addEventListener('pointerleave', setVal(false));
+            btn.addEventListener('pointercancel', setVal(false));
         }
+
         bindHoldButton('touch-left', 'left');
         bindHoldButton('touch-right', 'right');
         bindHoldButton('touch-gas', 'forward');
-        bindHoldButton('touch-brake', 'backward');
-        const touchEnter = document.getElementById('touch-enter');
-        if (touchEnter) touchEnter.addEventListener('click', handleVehicleToggle);
+        bindHoldButton('touch-brake', 'brake');
 
-        function syncRendererSize() {
-            if (!renderer || !camera) return;
-            const { w, h } = getViewportSize();
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-            renderer.setSize(w, h, false);
+        const touchEnterBtn = document.getElementById('touch-enter');
+        if (touchEnterBtn) {
+            touchEnterBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                handleVehicleToggle();
+            });
         }
-        window.addEventListener('resize', syncRendererSize);
 
         /**
          * ============================================================================
-         * 14. 메인 게임 애니메이션 루프
+         * 13. 메인 애니메이션 루프 및 초기화 실행
          * ============================================================================
          */
         let lastFrameTime = performance.now();
 
         function animate(now) {
             requestAnimationFrame(animate);
-            if (!renderer || !scene || !camera || !player) return;
-
-            const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
+
+            if (!scene || !camera || !renderer) return;
 
             if (GameState.gameStarted) {
                 // 1) 초기 10초 경찰 추격 유예 타이머
-                if (GameState.policeGraceTimer > 0 && !GameState.isEscorting && !GameState.isJailed) {
+                if (GameState.policeGraceTimer > 0 && !GameState.isEscorting && !GameState.isJailed && !GameState.isReleasing) {
                     GameState.policeGraceTimer = Math.max(0, GameState.policeGraceTimer - dt);
                     const gb = document.getElementById('grace-banner');
                     const gt = document.getElementById('grace-time');
@@ -2988,22 +3016,21 @@
                             gt.textContent = `${GameState.policeGraceTimer.toFixed(1)}s`;
                         } else {
                             gb.style.display = 'none';
-                            soundManager.playTone(620, 0.25, 'sawtooth', 0.08);
-                            showToast('🚨 경찰 추격 개시!', '모든 순찰차가 플레이어 차량을 추적하기 시작했습니다!');
+                            soundManager.playTone(680, 0.25, 'sawtooth', 0.08);
+                            showToast('🚨 경찰 추격 개시!', '유예 시간이 종료되어 경찰 유닛이 추격을 시작합니다!');
                         }
                     }
                 }
 
-                // 2) 수감 타이머 업데이트 (만료 시 자동 석방 & 수배 ★1 초기화)
+                // 2) 수감 타이머 업데이트 (만료 시 5단계 출소 절차 시작 & 수배 ★1 초기화)
                 if (GameState.isJailed) {
                     GameState.jailTimer = Math.max(0, GameState.jailTimer - dt);
                     const jt = document.getElementById('jail-timer-text');
                     if (jt) jt.textContent = `남은 형기: ${GameState.jailTimer.toFixed(1)}s`;
                     if (GameState.jailTimer <= 0) {
-                        releaseFromJail();
+                        startPrisonRelease();
                     }
-                } else if (!GameState.isEscorting && GameState.policeGraceTimer <= 0) {
-                    // 도주 생존 시간 및 15초마다 도주 보너스 지급
+                } else if (!GameState.isEscorting && !GameState.isReleasing && GameState.policeGraceTimer <= 0) {
                     GameState.escapeSurvivalTimer += dt;
                     GameState.survivalBonusTick += dt;
                     if (GameState.survivalBonusTick >= 15.0) {
@@ -3015,7 +3042,7 @@
                     }
                 }
 
-                // 3) 플레이어, 차량, 전술, 도시 위반, 입소 애니메이션 업데이트
+                // 3) 플레이어, 차량, 전술, 도시 위반, 입소·출소 애니메이션 업데이트
                 GameState.isBeingArrestedThisFrame = false;
                 player.update(dt);
                 vehicles.forEach(v => v.update(dt));
@@ -3023,19 +3050,10 @@
                 updatePoliceTactics(dt);
                 updateCityOffenses(dt);
                 updateEscortAnimation(dt);
+                updateReleaseAnimation(dt);
 
-                // 출소 시 이중 철창문 부드러운 슬라이딩 개방
-                if (PrisonWorld.gatesTargetOpen && !GameState.isEscorting && !GameState.isJailed) {
-                    if (PrisonWorld.gateMesh) {
-                        PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(PrisonWorld.gateMesh.position.x, -188.5, Math.min(1, dt * 3.5));
-                    }
-                    if (PrisonWorld.outerGateMesh) {
-                        PrisonWorld.outerGateMesh.position.x = THREE.MathUtils.lerp(PrisonWorld.outerGateMesh.position.x, -189.5, Math.min(1, dt * 3.5));
-                    }
-                }
-
-                // 4) 경찰 포위 100% 도달 시 즉시 체포 및 6단계 입소 절차 시작
-                if (!GameState.isEscorting && !GameState.isJailed) {
+                // 4) 경찰 포위 100% 도달 시 즉시 체포 및 7단계 입소 절차 시작
+                if (!GameState.isEscorting && !GameState.isJailed && !GameState.isReleasing) {
                     if (GameState.arrestProgress >= 100) {
                         startArrestEscort();
                     } else {
@@ -3055,56 +3073,55 @@
                     }
                 }
 
-                // 5) 도보 시 근처 차량 탑승 / 환복 프롬프트
+                // 5) 도보 시 근처 차량 탑승 프롬프트
                 const promptEl = document.getElementById('action-prompt');
                 if (promptEl) {
-                    if (!player.inVehicle && !GameState.isEscorting && !GameState.isJailed) {
-                        let nearCar = false;
-                        vehicles.forEach(v => {
-                            if (!v.isRoadblockUnit && player.mesh.position.distanceTo(v.mesh.position) < 6.5) {
-                                nearCar = true;
-                            }
-                        });
-                        if (nearCar) {
-                            promptEl.textContent = '[F] 키를 눌러 차량 탑승';
-                            promptEl.style.display = 'block';
-                        } else if (player.outfit === 'PRISONER') {
-                            promptEl.textContent = '🟢 출소 완료! 정문 옆 초록색 [사복 환복소]에서 사복으로 갈아입으세요 ([F] 또는 접근)';
-                            promptEl.style.display = 'block';
-                        } else if (player.mesh.position.x > -235 && player.mesh.position.x < -165 && player.mesh.position.z > -225 && player.mesh.position.z < -150) {
-                            promptEl.textContent = '🚗 사복 환복 완료! 정문 앞 도로의 대기 차량 근처에서 [F] 키를 누르세요';
-                            promptEl.style.display = 'block';
-                        } else {
-                            promptEl.style.display = 'none';
-                        }
+                    if (!player.inVehicle && !GameState.isEscorting && !GameState.isJailed && !GameState.isReleasing) {
+                        const nearCar = vehicles.some(v =>
+                            !v.isRoadblockUnit &&
+                            Math.hypot(v.mesh.position.x - player.mesh.position.x, v.mesh.position.z - player.mesh.position.z) < 6.5
+                        );
+                        promptEl.style.display = nearCar ? 'block' : 'none';
                     } else {
                         promptEl.style.display = 'none';
                     }
                 }
 
-                // 6) 상단 HUD 수치 갱신
-                const mins = String(Math.floor(GameState.escapeSurvivalTimer / 60)).padStart(2, '0');
-                const secs = String(Math.floor(GameState.escapeSurvivalTimer % 60)).padStart(2, '0');
-                document.getElementById('hud-survival').textContent = `${mins}:${secs}`;
-                const kmh = player.inVehicle ? Math.round(Math.abs(player.inVehicle.speed) * 2.4) : 14;
-                document.getElementById('hud-speed').textContent = `${kmh} KM/H`;
+                // 6) 상단 속도 및 생존 시간 HUD 업데이트
+                const kmh = player.inVehicle ? Math.round(Math.abs(player.inVehicle.speed) * 2.4) : 0;
+                const speedEl = document.getElementById('hud-speed');
+                if (speedEl) speedEl.textContent = `${kmh} KM/H`;
 
-                soundManager.updateSiren(dt, !GameState.isEscorting && !GameState.isJailed);
+                const totalSec = Math.floor(GameState.escapeSurvivalTimer);
+                const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                const secs = String(totalSec % 60).padStart(2, '0');
+                const survEl = document.getElementById('hud-survival');
+                if (survEl) survEl.textContent = `${mins}:${secs}`;
+
+                soundManager.updateSiren(dt, !GameState.isEscorting && !GameState.isJailed && !GameState.isReleasing);
             } else {
-                // 시작 화면 배경에서 슈퍼카 주위를 천천히 공전하는 쇼케이스 카메라
-                GameState.cameraYaw += dt * 0.22;
+                // 시작 화면 배경에서 카메라 천천히 회전
+                GameState.cameraYaw += dt * 0.25;
             }
 
             updateCamera(dt);
-            renderMinimap();
+            drawMinimap();
             renderer.render(scene, camera);
         }
 
-        window.addEventListener('load', () => {
-            syncRendererSize();
+        window.onload = function () {
+            if (!initThreeJS()) return;
+            buildCityEnvironment();
+            buildPrisonCompound();
+            player = new Player();
+            spawnInitialVehicles();
+            initEscortProps();
+            updateWantedStarsUI();
+            updateMoneyUI();
+            handleResize();
             lastFrameTime = performance.now();
             requestAnimationFrame(animate);
-        });
+        };
     </script>
 </body>
 </html>
