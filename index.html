@@ -184,15 +184,6 @@
                 <div class="mt-1.5 text-[11px] text-rose-200/90 text-center">액셀(W) 또는 [E] 전술교란으로 포위망을 돌파하세요!</div>
             </div>
 
-            <!-- 7단계 교도소 압송 및 실제 입소 / 5단계 출소 절차 진행 패널 -->
-            <div id="escort-bar" style="display: none;" class="rounded-2xl bg-slate-950/95 border-2 border-sky-400 px-5 py-3.5 text-white shadow-2xl w-80 sm:w-[440px] text-center">
-                <div id="escort-title" class="text-sm sm:text-base font-extrabold text-sky-300">👮 [1/7] 현장 체포 및 수갑·포승줄 결박 중...</div>
-                <div id="escort-sub" class="text-xs text-slate-200 mt-1">수갑과 포승줄로 결박한 뒤 일반 도로의 호송 순찰차로 연행합니다.</div>
-                <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800 border border-sky-400/40">
-                    <div id="escort-progress-fill" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-100" style="width: 0%;"></div>
-                </div>
-            </div>
-
             <!-- 제1수용동 수감 패널 (보석금 없음 - 형기 만료 시 5단계 출소 절차 후 수배 ★1 초기화) -->
             <div id="jail-panel" style="display: none;" class="rounded-2xl bg-blue-950/95 border-2 border-sky-400 px-5 py-3.5 text-white shadow-2xl text-center max-w-sm">
                 <div class="text-sm sm:text-base font-extrabold text-sky-300">🔒 네온 시티 교도소 제1수용동 102호 수감 중</div>
@@ -300,7 +291,8 @@
             escortTargetPos: new THREE.Vector3(),
             escortWaypoints: [],
             mugshotTaken: false,
-            profileShotTaken: false,
+            leftProfileTaken: false,
+            rightProfileTaken: false,
             isJailed: false,
             jailTimer: 0,
             isReleasing: false,
@@ -331,6 +323,8 @@
             gateMesh: null,
             corridorGates: [],
             belongingsBoxMesh: null,
+            fingerprintPadMat: null,
+            cellBeddingMesh: null,
             detectorLedMat: null,
             clerkMesh: null,
             gateCollider: { minX: -206.8, maxX: -193.2, minZ: -209.2, maxZ: -207.0, height: 5.4 },
@@ -342,6 +336,7 @@
             empCooldown: 0,
             empActiveTimer: 0,
             tirePunctureTimer: 0,
+            collisionSlowTimer: 0,
             roadblockCooldown: 10.0,
             activeRoadblock: null
         };
@@ -1055,6 +1050,16 @@
                 scene.add(highWin);
             });
 
+            // 102호 침상 위 지급된 관물 보급품 보따리 (입소 완료 시 침대 위에 정돈됨)
+            const cellBedding = new THREE.Mesh(
+                new THREE.BoxGeometry(0.62, 0.34, 0.46),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.65 })
+            );
+            cellBedding.position.set(-202.2, 0.86, -218.5);
+            cellBedding.visible = false;
+            scene.add(cellBedding);
+            PrisonWorld.cellBeddingMesh = cellBedding;
+
             // 감옥실 천장 및 교도소 본관 지붕
             const cellCeiling = new THREE.Mesh(
                 new THREE.BoxGeometry(40, 0.4, 26),
@@ -1100,6 +1105,25 @@
             belongingsBox.visible = false;
             scene.add(belongingsBox);
             PrisonWorld.belongingsBoxMesh = belongingsBox;
+
+            // 전자 지문 채취 패드 및 수용기록부 (접수대 우측)
+            const fpMat = new THREE.MeshStandardMaterial({
+                color: 0x0ea5e9,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.35,
+                roughness: 0.25
+            });
+            const fpPad = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.45), fpMat);
+            fpPad.position.set(-213.8, 1.34, -183.6);
+            scene.add(fpPad);
+            PrisonWorld.fingerprintPadMat = fpMat;
+
+            const ledgerBook = new THREE.Mesh(
+                new THREE.BoxGeometry(0.75, 0.06, 0.55),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 })
+            );
+            ledgerBook.position.set(-214.6, 1.33, -183.8);
+            scene.add(ledgerBook);
 
             // 신장 측정 & 머그샷 촬영 스튜디오
             const heightTex = TextureGenerator.createHeightChartTexture();
@@ -1243,17 +1267,23 @@
             } else if (outfitType === 'CORRECTIONAL') {
                 torsoMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
             } else {
-                torsoMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+                torsoMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.5 });
             }
 
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.36), torsoMat);
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.84, 0.42), torsoMat);
             torso.position.set(0, 1.18, 0);
             torso.castShadow = true;
             group.add(torso);
 
-            // 하체
-            const legColor = outfitType === 'PRISONER' ? 0x1d4ed8 : 0x1e293b;
-            const legMat = new THREE.MeshStandardMaterial({ color: legColor, roughness: 0.7 });
+            // 다리 (청색 수용자복 착용 시 동일 청색 수용자 바지 + 흰색 고무신 착용)
+            const legMat = outfitType === 'PRISONER'
+                ? new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.75 })
+                : outfitType === 'POLICE'
+                    ? new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 })
+                    : outfitType === 'CORRECTIONAL'
+                        ? new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 })
+                        : new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+
             const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.76, 0.28), legMat);
             leftLeg.position.set(-0.18, 0.38, 0);
             group.add(leftLeg);
@@ -1263,20 +1293,25 @@
             group.add(rightLeg);
 
             if (outfitType === 'PRISONER') {
-                const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
-                const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.14, 0.34), shoeMat);
-                lShoe.position.set(0, -0.32, 0.03);
-                leftLeg.add(lShoe);
-                const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.14, 0.34), shoeMat);
-                rShoe.position.set(0, -0.32, 0.03);
-                rightLeg.add(rShoe);
+                const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+                const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.12, 0.34), shoeMat);
+                leftShoe.position.set(0, -0.34, 0.03);
+                leftLeg.add(leftShoe);
+
+                const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.12, 0.34), shoeMat);
+                rightShoe.position.set(0, -0.34, 0.03);
+                rightLeg.add(rightShoe);
             }
 
             // 양팔
-            const armColor = outfitType === 'PRISONER'
-                ? 0x2563eb
-                : (outfitType === 'POLICE' ? 0x1e3a8a : (outfitType === 'CORRECTIONAL' ? 0x1e293b : 0x06b6d4));
-            const armMat = new THREE.MeshStandardMaterial({ color: armColor, roughness: 0.6 });
+            const armMat = outfitType === 'PRISONER'
+                ? new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.7 })
+                : outfitType === 'POLICE'
+                    ? new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5 })
+                    : outfitType === 'CORRECTIONAL'
+                        ? new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+                        : new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.5 });
+
             const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.72, 0.22), armMat);
             leftArm.position.set(-0.46, 1.18, 0);
             group.add(leftArm);
@@ -1285,46 +1320,88 @@
             rightArm.position.set(0.46, 1.18, 0);
             group.add(rightArm);
 
-            // 3D 수갑 소품
-            const handcuffs = new THREE.Mesh(
-                new THREE.BoxGeometry(0.66, 0.09, 0.12),
-                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 })
-            );
-            handcuffs.position.set(0, 0.92, 0.28);
+            // 3D 수갑 소품 (양손목 연결 금속 수갑 고리)
+            const handcuffs = new THREE.Group();
+            const cuffMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.18 });
+            const leftCuff = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 8, 16), cuffMat);
+            leftCuff.rotation.x = Math.PI / 2;
+            leftCuff.position.set(-0.15, 0.90, 0.27);
+            handcuffs.add(leftCuff);
+
+            const rightCuff = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 8, 16), cuffMat);
+            rightCuff.rotation.x = Math.PI / 2;
+            rightCuff.position.set(0.15, 0.90, 0.27);
+            handcuffs.add(rightCuff);
+
+            const cuffChain = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 8), cuffMat);
+            cuffChain.rotation.z = Math.PI / 2;
+            cuffChain.position.set(0, 0.90, 0.27);
+            handcuffs.add(cuffChain);
+
             handcuffs.visible = false;
             group.add(handcuffs);
 
-            // 3D 포승줄 (청색·백색 포승줄 결박 및 등 뒤 연행 로프)
+            // 실제 대한민국 경찰·교정 포승줄 (백색 면 꼬임줄 X자 가슴·등 교차 결박 + 중앙 매듭 + 상완·손목 포박)
             const bindingRope = new THREE.Group();
-            const ropeBlueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.55 });
-            const ropeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+            const ropeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72, metalness: 0.05 });
+            const knotMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
 
-            const chestLoop1 = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.075, 0.44), ropeBlueMat);
-            chestLoop1.position.set(0, 1.36, 0);
-            bindingRope.add(chestLoop1);
+            function createRopeSegment(pA, pB, radius = 0.028) {
+                const curve = new THREE.LineCurve3(new THREE.Vector3(...pA), new THREE.Vector3(...pB));
+                return new THREE.Mesh(new THREE.TubeGeometry(curve, 4, radius, 8, false), ropeMat);
+            }
 
-            const chestLoop2 = new THREE.Mesh(new THREE.BoxGeometry(0.77, 0.06, 0.45), ropeWhiteMat);
-            chestLoop2.position.set(0, 1.28, 0);
-            bindingRope.add(chestLoop2);
+            // 앞가슴 X자 대각선 포승줄
+            bindingRope.add(createRopeSegment([-0.31, 1.54, 0.20], [0.31, 1.00, 0.20], 0.028));
+            bindingRope.add(createRopeSegment([0.31, 1.54, 0.20], [-0.31, 1.00, 0.20], 0.028));
 
-            const waistLoop = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.08, 0.45), ropeBlueMat);
-            waistLoop.position.set(0, 0.96, 0);
-            bindingRope.add(waistLoop);
+            // 등판 X자 대각선 포승줄
+            bindingRope.add(createRopeSegment([-0.31, 1.54, -0.20], [0.31, 1.00, -0.20], 0.028));
+            bindingRope.add(createRopeSegment([0.31, 1.54, -0.20], [-0.31, 1.00, -0.20], 0.028));
 
-            [-0.22, 0.22].forEach(sx => {
-                const shoulderStrap = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.68, 0.43), ropeBlueMat);
-                shoulderStrap.position.set(sx, 1.28, 0);
-                bindingRope.add(shoulderStrap);
-            });
+            // 양쪽 어깨 넘김 줄 (앞·뒤 연결)
+            bindingRope.add(createRopeSegment([-0.26, 1.58, 0.16], [-0.26, 1.58, -0.16], 0.028));
+            bindingRope.add(createRopeSegment([0.26, 1.58, 0.16], [0.26, 1.58, -0.16], 0.028));
 
-            const backSpineRope = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.72, 0.09), ropeWhiteMat);
-            backSpineRope.position.set(0, 1.22, -0.23);
-            bindingRope.add(backSpineRope);
+            // 상체 및 양팔 상완 포박 둘레줄 (둥근 라운드 와이어 루프)
+            const upperArmLoopCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0, 1.24, 0.22),
+                new THREE.Vector3(-0.56, 1.24, 0.14),
+                new THREE.Vector3(-0.56, 1.24, -0.14),
+                new THREE.Vector3(0, 1.24, -0.22),
+                new THREE.Vector3(0.56, 1.24, -0.14),
+                new THREE.Vector3(0.56, 1.24, 0.14)
+            ], true);
+            bindingRope.add(new THREE.Mesh(new THREE.TubeGeometry(upperArmLoopCurve, 28, 0.028, 8, true), ropeMat));
 
-            const leadRope = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.25, 8), ropeBlueMat);
-            leadRope.rotation.z = -Math.PI / 2.3;
-            leadRope.position.set(0.58, 1.12, -0.18);
-            bindingRope.add(leadRope);
+            // 허리 결박 둘레줄
+            const waistCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0, 0.96, 0.21),
+                new THREE.Vector3(-0.38, 0.96, 0.14),
+                new THREE.Vector3(-0.38, 0.96, -0.14),
+                new THREE.Vector3(0, 0.96, -0.21),
+                new THREE.Vector3(0.38, 0.96, -0.14),
+                new THREE.Vector3(0.38, 0.96, 0.14)
+            ], true);
+            bindingRope.add(new THREE.Mesh(new THREE.TubeGeometry(waistCurve, 24, 0.026, 8, true), ropeMat));
+
+            // 앞가슴 X자 교차 중앙 매듭 & 등판 연행 고리 매듭
+            const frontKnot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), knotMat);
+            frontKnot.scale.set(1.1, 1.35, 0.75);
+            frontKnot.position.set(0, 1.27, 0.22);
+            bindingRope.add(frontKnot);
+
+            const backKnot = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), knotMat);
+            backKnot.scale.set(1.1, 1.35, 0.8);
+            backKnot.position.set(0, 1.24, -0.22);
+            bindingRope.add(backKnot);
+
+            // 앞쪽 손목 결박 포승 고리 (수갑 위치와 결합)
+            const wristLoop = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.024, 8, 18), ropeMat);
+            wristLoop.rotation.x = Math.PI / 2;
+            wristLoop.scale.set(1.25, 0.75, 1);
+            wristLoop.position.set(0, 0.92, 0.26);
+            bindingRope.add(wristLoop);
 
             bindingRope.visible = false;
             group.add(bindingRope);
@@ -1577,8 +1654,11 @@
 
                 // 1) 플레이어 직접 운전
                 if (this.driver === player) {
-                    const effMaxSpeed = PoliceTactics.tirePunctureTimer > 0 ? this.maxSpeed * 0.56 : this.maxSpeed;
-                    const accel = 42;
+                    let speedMult = 1.0;
+                    if (PoliceTactics.tirePunctureTimer > 0) speedMult *= 0.56;
+                    if (PoliceTactics.collisionSlowTimer > 0) speedMult *= 0.58;
+                    const effMaxSpeed = this.maxSpeed * speedMult;
+                    const accel = PoliceTactics.collisionSlowTimer > 0 ? 20 : 42;
                     const brakeForce = 58;
 
                     if (Keys.forward) {
@@ -1667,24 +1747,43 @@
                     this.speed = Math.max(8, this.speed * 0.92);
                 } else {
                     const role = this.tacticRole;
-                    if (role === 'INTERCEPTOR') {
-                        goalPos.x += Math.sin(targetYaw) * 24;
-                        goalPos.z += Math.cos(targetYaw) * 24;
+                    const tightBoxIn = PoliceTactics.collisionSlowTimer > 0;
+                    if (role === 'BOX_FRONT') {
+                        const frontDist = tightBoxIn ? 5.6 : 8.2;
+                        goalPos.x += Math.sin(targetYaw) * frontDist;
+                        goalPos.z += Math.cos(targetYaw) * frontDist;
+                    } else if (role === 'INTERCEPTOR') {
+                        const leadDist = tightBoxIn ? 11 : 22;
+                        goalPos.x += Math.sin(targetYaw) * leadDist;
+                        goalPos.z += Math.cos(targetYaw) * leadDist;
                     } else if (role === 'FLANKER_LEFT') {
-                        goalPos.x += Math.cos(targetYaw) * 4.5;
-                        goalPos.z -= Math.sin(targetYaw) * 4.5;
+                        const sideDist = tightBoxIn ? 3.2 : 4.4;
+                        goalPos.x += Math.cos(targetYaw) * sideDist;
+                        goalPos.z -= Math.sin(targetYaw) * sideDist;
                     } else if (role === 'FLANKER_RIGHT') {
-                        goalPos.x -= Math.cos(targetYaw) * 4.5;
-                        goalPos.z += Math.sin(targetYaw) * 4.5;
+                        const sideDist = tightBoxIn ? 3.2 : 4.4;
+                        goalPos.x -= Math.cos(targetYaw) * sideDist;
+                        goalPos.z += Math.sin(targetYaw) * sideDist;
+                    } else if (role === 'SURROUND_RING') {
+                        const ringTotal = Math.max(1, this.ringTotal || 1);
+                        const ringAngle = targetYaw + ((this.ringIndex || 0) / ringTotal) * Math.PI * 2;
+                        const ringRadius = tightBoxIn ? 5.2 : 7.4;
+                        goalPos.x += Math.sin(ringAngle) * ringRadius;
+                        goalPos.z += Math.cos(ringAngle) * ringRadius;
+                    } else {
+                        // CHASER: 후방 밀착 압박
+                        const rearDist = tightBoxIn ? 4.8 : 6.4;
+                        goalPos.x -= Math.sin(targetYaw) * rearDist;
+                        goalPos.z -= Math.cos(targetYaw) * rearDist;
                     }
 
                     const dx = goalPos.x - this.mesh.position.x;
                     const dz = goalPos.z - this.mesh.position.z;
                     const desiredYaw = Math.atan2(dx, dz);
-                    this.mesh.rotation.y = lerpAngle(this.mesh.rotation.y, desiredYaw, dt * 4.5);
+                    this.mesh.rotation.y = lerpAngle(this.mesh.rotation.y, desiredYaw, dt * (tightBoxIn ? 6.0 : 4.6));
 
-                    const chaseMax = (this.isSwat ? 48 : 54) + GameState.wantedLevel * 2.5;
-                    this.speed = Math.min(chaseMax, this.speed + 36 * dt);
+                    const chaseMax = (this.isSwat ? 50 : 56) + GameState.wantedLevel * 2.5;
+                    this.speed = Math.min(chaseMax, this.speed + 38 * dt);
                 }
 
                 const steps = 3;
@@ -1704,13 +1803,15 @@
                     keepVehicleOutsidePrison(this);
                 }
 
-                // 포위 체포 게이지 상승
+                // 포위 체포 게이지 상승 (충돌 감속 중이거나 다수 포위 시 체포 속도 가속)
                 const finalDist = Math.hypot(targetPos.x - this.mesh.position.x, targetPos.z - this.mesh.position.z);
                 const playerSpeed = player.inVehicle ? Math.abs(player.inVehicle.speed) : 6;
-                if (finalDist < 11.5 && playerSpeed < 25 && PoliceTactics.empActiveTimer <= 0) {
+                const arrestRange = PoliceTactics.collisionSlowTimer > 0 ? 13.0 : 11.5;
+                if (finalDist < arrestRange && playerSpeed < 27 && PoliceTactics.empActiveTimer <= 0) {
                     GameState.isBeingArrestedThisFrame = true;
-                    const flankingBonus = (this.tacticRole === 'FLANKER_LEFT' || this.tacticRole === 'FLANKER_RIGHT') ? 1.35 : 1.0;
-                    GameState.arrestProgress = Math.min(100, GameState.arrestProgress + 25 * flankingBonus * dt);
+                    const surroundBonus = (this.tacticRole === 'FLANKER_LEFT' || this.tacticRole === 'FLANKER_RIGHT' || this.tacticRole === 'BOX_FRONT' || this.tacticRole === 'SURROUND_RING') ? 1.35 : 1.0;
+                    const slowBonus = PoliceTactics.collisionSlowTimer > 0 ? 1.25 : 1.0;
+                    GameState.arrestProgress = Math.min(100, GameState.arrestProgress + 24 * surroundBonus * slowBonus * dt);
                 }
             }
         }
@@ -1765,9 +1866,22 @@
                         if (!GameState.isEscorting && !GameState.isJailed && !GameState.isReleasing) {
                             const playerInvolved = (a.driver === player && b.isPolice) || (b.driver === player && a.isPolice);
                             const copUnit = a.isPolice ? a : b;
-                            if (playerInvolved && copUnit.ramCooldown <= 0 && player.inVehicle && Math.abs(player.inVehicle.speed) > 18) {
-                                copUnit.ramCooldown = 6.0;
-                                addWantedLevel(1, '💥 경찰 순찰차 추돌! (+1★)', '공무집행방해로 수배 레벨이 상승했습니다!');
+                            if (playerInvolved && player.inVehicle) {
+                                // 경찰차와 충돌 시 플레이어 차량 속도 대폭 감속 및 긴급 포위 발동
+                                const wasSlowed = PoliceTactics.collisionSlowTimer > 0.5;
+                                player.inVehicle.speed *= 0.42;
+                                PoliceTactics.collisionSlowTimer = 2.6;
+
+                                if (!wasSlowed) {
+                                    GameState.arrestProgress = Math.min(100, GameState.arrestProgress + 6);
+                                    soundManager.playTone(115, 0.24, 'sawtooth', 0.1);
+                                    showToast('💥 경찰차 충돌 감속!', '차량 속도가 급감하고 주변 경찰차가 360° 포위망을 좁힙니다!');
+                                }
+
+                                if (copUnit.ramCooldown <= 0 && Math.abs(player.inVehicle.speed) > 8) {
+                                    copUnit.ramCooldown = 6.0;
+                                    addWantedLevel(1, '💥 경찰 순찰차 추돌! (+1★)', '공무집행방해로 수배 레벨이 상승하고 증원대가 급파됩니다!');
+                                }
                             }
                         }
                     }
@@ -1783,15 +1897,18 @@
         function spawnPoliceUnit(isSwat = false) {
             const pPos = player.inVehicle ? player.inVehicle.mesh.position : player.mesh.position;
             const spawnOffsets = [
-                { dx: 0, dz: 65 },
-                { dx: 65, dz: 0 },
-                { dx: -65, dz: 0 },
-                { dx: 0, dz: -65 }
+                { dx: 0, dz: 62 },
+                { dx: 62, dz: 0 },
+                { dx: -62, dz: 0 },
+                { dx: 0, dz: -62 },
+                { dx: 48, dz: 48 },
+                { dx: -48, dz: 48 }
             ];
             let chosen = { x: -160, z: 60 };
-            for (const off of spawnOffsets) {
-                const candX = THREE.MathUtils.clamp(pPos.x + off.dx, -240, 240);
-                const candZ = THREE.MathUtils.clamp(pPos.z + off.dz, -240, 240);
+            for (let i = 0; i < spawnOffsets.length; i++) {
+                const off = spawnOffsets[(i + vehicles.length) % spawnOffsets.length];
+                const candX = THREE.MathUtils.clamp(pPos.x + off.dx, -245, 245);
+                const candZ = THREE.MathUtils.clamp(pPos.z + off.dz, -245, 245);
                 if (!(candX > -236 && candX < -164 && candZ > -236 && candZ < -164)) {
                     chosen = { x: candX, z: candZ };
                     break;
@@ -1804,15 +1921,23 @@
                 color: isSwat ? 0x0f172a : 0x1d4ed8,
                 isPolice: true,
                 isSwat,
-                maxSpeed: isSwat ? 48 : 54
+                maxSpeed: isSwat ? 50 : 56
             });
         }
 
         function assignPoliceTacticalRoles() {
             const activeCops = vehicles.filter(v => v.isPolice && !v.isRoadblockUnit && v.driver !== player);
-            const roles = ['CHASER', 'INTERCEPTOR', 'FLANKER_LEFT', 'FLANKER_RIGHT', 'INTERCEPTOR', 'CHASER'];
+            const coreRoles = ['CHASER', 'BOX_FRONT', 'FLANKER_LEFT', 'FLANKER_RIGHT', 'INTERCEPTOR'];
+            const ringCount = Math.max(1, activeCops.length - coreRoles.length);
+
             activeCops.forEach((cop, idx) => {
-                cop.tacticRole = roles[idx % roles.length];
+                if (idx < coreRoles.length) {
+                    cop.tacticRole = coreRoles[idx];
+                } else {
+                    cop.tacticRole = 'SURROUND_RING';
+                    cop.ringIndex = idx - coreRoles.length;
+                    cop.ringTotal = ringCount;
+                }
             });
             const countEl = document.getElementById('police-count');
             if (countEl) countEl.textContent = String(activeCops.length);
@@ -1891,21 +2016,26 @@
                     document.getElementById('puncture-time').textContent = `${PoliceTactics.tirePunctureTimer.toFixed(1)}s`;
                 }
             }
+            if (PoliceTactics.collisionSlowTimer > 0) {
+                PoliceTactics.collisionSlowTimer = Math.max(0, PoliceTactics.collisionSlowTimer - dt);
+            }
 
             if (GameState.isEscorting || GameState.isJailed || GameState.isReleasing || GameState.policeGraceTimer > 0) return;
 
+            // 시간이 지날수록 경찰 유닛이 계속 증원됨 (최대 14대까지 확장)
+            const activeCops = vehicles.filter(v => v.isPolice && !v.isRoadblockUnit);
+            const spawnInterval = Math.max(5.5, 10.5 - GameState.wantedLevel * 0.9);
             PoliceTactics.escalationTimer += dt;
-            if (PoliceTactics.escalationTimer >= 16.0) {
+            if (PoliceTactics.escalationTimer >= spawnInterval) {
                 PoliceTactics.escalationTimer = 0;
-                const activeCops = vehicles.filter(v => v.isPolice && !v.isRoadblockUnit);
-                const maxUnits = Math.min(6, 1 + GameState.wantedLevel);
-                if (activeCops.length < maxUnits) {
-                    const useSwat = GameState.wantedLevel >= 4;
+                if (activeCops.length < 14) {
+                    const useSwat = GameState.wantedLevel >= 3 || activeCops.length >= 5;
                     spawnPoliceUnit(useSwat);
                     assignPoliceTacticalRoles();
+                    const updatedCount = vehicles.filter(v => v.isPolice && !v.isRoadblockUnit).length;
                     showToast(
-                        useSwat ? '🚓 SWAT 특수기동대 SUV 투입!' : '🚓 경찰 증원 순찰차 합류!',
-                        '전방 예측 차단조와 측면 포위조가 작전을 개시했습니다.'
+                        useSwat ? `🚓 SWAT 기동대 증원! (총 ${updatedCount}대)` : `🚓 경찰 증원 순찰차 합류! (총 ${updatedCount}대)`,
+                        '경찰 추격대가 계속 늘어나며 전방·측면 360° 포위망을 형성합니다!'
                     );
                 }
             }
@@ -1949,14 +2079,15 @@
             const tt = document.getElementById('tactic-text');
             if (tb && tt) {
                 tb.style.display = 'block';
+                const copTotal = vehicles.filter(v => v.isPolice && !v.isRoadblockUnit).length;
                 if (PoliceTactics.empActiveTimer > 0) {
                     tt.textContent = 'EMP 교란으로 경찰 레이더 마비 중!';
-                } else if (GameState.wantedLevel >= 4) {
-                    tt.textContent = 'SWAT 강행돌파 + 전방 예측 차단 + 측면 포위';
-                } else if (GameState.wantedLevel >= 2) {
-                    tt.textContent = '전방 경로 예측 차단조 & 좌우 측면 포위 가동';
+                } else if (PoliceTactics.collisionSlowTimer > 0) {
+                    tt.textContent = `충돌 감속! 경찰 ${copTotal}대 360° 긴급 포위 기동`;
+                } else if (copTotal >= 4 || GameState.wantedLevel >= 3) {
+                    tt.textContent = `경찰 ${copTotal}대 전방 차단 · 측면 압박 · 360° 포위 전개`;
                 } else {
-                    tt.textContent = '후방 밀착 추격조 추적 중';
+                    tt.textContent = `경찰 ${copTotal}대 전후방 협공 포위 추적 중`;
                 }
             }
         }
@@ -2022,6 +2153,7 @@
         let escortCruiser = null;
         let escortOfficerMesh = null;
         let prisonGuardMesh = null;
+        let escortLeadRopeMesh = null;
 
         function initEscortProps() {
             escortCruiser = new Vehicle({
@@ -2044,11 +2176,55 @@
             prisonGuardMesh.visible = false;
             scene.add(prisonGuardMesh);
 
+            // 연행 경찰관/교도관의 손과 수용자의 등 뒤 포승 매듭을 자연스럽게 연결하는 곡선 연행 포승줄
+            const initCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0, 1, 0),
+                new THREE.Vector3(0.5, 0.8, 0),
+                new THREE.Vector3(1, 1, 0)
+            ]);
+            escortLeadRopeMesh = new THREE.Mesh(
+                new THREE.TubeGeometry(initCurve, 12, 0.022, 6, false),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 })
+            );
+            escortLeadRopeMesh.visible = false;
+            scene.add(escortLeadRopeMesh);
+
             const clerkGuard = createHumanoidMesh('CORRECTIONAL');
             clerkGuard.position.set(-213, 0, -185.6);
             clerkGuard.rotation.y = 0;
             scene.add(clerkGuard);
             PrisonWorld.clerkMesh = clerkGuard;
+        }
+
+        function updateEscortLeadRope(inmateMesh, officerMesh, active) {
+            if (!escortLeadRopeMesh) return;
+            if (!active || !inmateMesh.visible || !officerMesh.visible) {
+                escortLeadRopeMesh.visible = false;
+                return;
+            }
+            const inYaw = inmateMesh.rotation.y;
+            const offYaw = officerMesh.rotation.y;
+
+            const p1 = new THREE.Vector3(
+                inmateMesh.position.x - Math.sin(inYaw) * 0.24,
+                1.22,
+                inmateMesh.position.z - Math.cos(inYaw) * 0.24
+            );
+            const p3 = new THREE.Vector3(
+                officerMesh.position.x - Math.cos(offYaw) * 0.44 + Math.sin(offYaw) * 0.14,
+                0.98,
+                officerMesh.position.z + Math.sin(offYaw) * 0.44 + Math.cos(offYaw) * 0.14
+            );
+            const p2 = new THREE.Vector3(
+                (p1.x + p3.x) * 0.5,
+                Math.min(p1.y, p3.y) - 0.24,
+                (p1.z + p3.z) * 0.5
+            );
+
+            const curve = new THREE.CatmullRomCurve3([p1, p2, p3]);
+            if (escortLeadRopeMesh.geometry) escortLeadRopeMesh.geometry.dispose();
+            escortLeadRopeMesh.geometry = new THREE.TubeGeometry(curve, 12, 0.022, 6, false);
+            escortLeadRopeMesh.visible = true;
         }
 
         function lerpAngle(current, target, t) {
@@ -2062,19 +2238,19 @@
             return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         }
 
-        function animateWalkingLimbs(humanMesh, timeSec, handcuffed = false) {
+        function animateWalkingLimbs(humanMesh, timeSec, boundArms = false) {
             if (!humanMesh || !humanMesh.userData) return;
             const swing = Math.sin(timeSec * 10) * 0.58;
             if (humanMesh.userData.leftLeg) humanMesh.userData.leftLeg.rotation.x = swing;
             if (humanMesh.userData.rightLeg) humanMesh.userData.rightLeg.rotation.x = -swing;
-            if (handcuffed) {
+            if (boundArms) {
                 if (humanMesh.userData.leftArm) {
-                    humanMesh.userData.leftArm.rotation.x = -0.45;
-                    humanMesh.userData.leftArm.rotation.z = -0.18;
+                    humanMesh.userData.leftArm.rotation.x = -0.52;
+                    humanMesh.userData.leftArm.rotation.z = -0.26;
                 }
                 if (humanMesh.userData.rightArm) {
-                    humanMesh.userData.rightArm.rotation.x = -0.45;
-                    humanMesh.userData.rightArm.rotation.z = 0.18;
+                    humanMesh.userData.rightArm.rotation.x = -0.52;
+                    humanMesh.userData.rightArm.rotation.z = 0.26;
                 }
             } else {
                 if (humanMesh.userData.leftArm) {
@@ -2088,17 +2264,17 @@
             }
         }
 
-        function resetWalkingLimbs(humanMesh, keepHandcuffed = false) {
+        function resetWalkingLimbs(humanMesh, keepBoundArms = false) {
             if (!humanMesh || !humanMesh.userData) return;
             if (humanMesh.userData.leftLeg) humanMesh.userData.leftLeg.rotation.x = 0;
             if (humanMesh.userData.rightLeg) humanMesh.userData.rightLeg.rotation.x = 0;
             if (humanMesh.userData.leftArm) {
-                humanMesh.userData.leftArm.rotation.x = keepHandcuffed ? -0.42 : 0;
-                humanMesh.userData.leftArm.rotation.z = keepHandcuffed ? -0.18 : 0;
+                humanMesh.userData.leftArm.rotation.x = keepBoundArms ? -0.50 : 0;
+                humanMesh.userData.leftArm.rotation.z = keepBoundArms ? -0.26 : 0;
             }
             if (humanMesh.userData.rightArm) {
-                humanMesh.userData.rightArm.rotation.x = keepHandcuffed ? -0.42 : 0;
-                humanMesh.userData.rightArm.rotation.z = keepHandcuffed ? 0.18 : 0;
+                humanMesh.userData.rightArm.rotation.x = keepBoundArms ? -0.50 : 0;
+                humanMesh.userData.rightArm.rotation.z = keepBoundArms ? 0.26 : 0;
             }
         }
 
@@ -2115,15 +2291,6 @@
             return { pos, yaw };
         }
 
-        function setEscortBarUI(title, sub, progressRatio) {
-            const titleEl = document.getElementById('escort-title');
-            const subEl = document.getElementById('escort-sub');
-            const fillEl = document.getElementById('escort-progress-fill');
-            if (titleEl) titleEl.textContent = title;
-            if (subEl) subEl.textContent = sub;
-            if (fillEl) fillEl.style.width = `${Math.round(THREE.MathUtils.clamp(progressRatio, 0, 1) * 100)}%`;
-        }
-
         function startArrestEscort() {
             if (GameState.isEscorting || GameState.isJailed || GameState.isReleasing) return;
             if (player.inVehicle) {
@@ -2138,13 +2305,21 @@
             GameState.escortTimer = 0;
             GameState.arrestProgress = 0;
             GameState.mugshotTaken = false;
-            GameState.profileShotTaken = false;
+            GameState.leftProfileTaken = false;
+            GameState.rightProfileTaken = false;
 
             const arrestBox = document.getElementById('arrest-box');
             if (arrestBox) arrestBox.style.display = 'none';
+            const toastBox = document.getElementById('toast-box');
+            if (toastBox) toastBox.style.display = 'none';
 
             if (PrisonWorld.belongingsBoxMesh) PrisonWorld.belongingsBoxMesh.visible = false;
+            if (PrisonWorld.cellBeddingMesh) PrisonWorld.cellBeddingMesh.visible = false;
             if (PrisonWorld.detectorLedMat) PrisonWorld.detectorLedMat.color.setHex(0x38bdf8);
+            if (PrisonWorld.fingerprintPadMat) {
+                PrisonWorld.fingerprintPadMat.color.setHex(0x0ea5e9);
+                PrisonWorld.fingerprintPadMat.emissiveIntensity = 0.35;
+            }
 
             const roadX = roadCoords.reduce((p, c) => Math.abs(c - player.mesh.position.x) < Math.abs(p - player.mesh.position.x) ? c : p);
             const cruiserZ = THREE.MathUtils.clamp(player.mesh.position.z + 6.0, -245, 245);
@@ -2153,20 +2328,17 @@
             escortCruiser.mesh.rotation.y = Math.PI;
 
             escortOfficerMesh.visible = true;
-            escortOfficerMesh.position.set(player.mesh.position.x + 1.05, 0, player.mesh.position.z);
+            escortOfficerMesh.position.set(player.mesh.position.x + 1.15, 0, player.mesh.position.z - 0.35);
             player.mesh.visible = true;
             if (player.mesh.userData.handcuffs) player.mesh.userData.handcuffs.visible = true;
             if (player.mesh.userData.bindingRope) player.mesh.userData.bindingRope.visible = true;
+            updateEscortLeadRope(player.mesh, escortOfficerMesh, true);
 
             GameState.escortStartPos.copy(player.mesh.position);
             GameState.escortTargetPos.set(roadX - 1.3, 0, cruiserZ);
             GameState.escortWaypoints = buildRoadWaypointsToPrison(escortCruiser.mesh.position);
 
-            const escortBar = document.getElementById('escort-bar');
-            if (escortBar) escortBar.style.display = 'block';
-            setEscortBarUI('👮 [1/7] 현장 체포 · 수갑 및 포승줄 결박 중...', '상체와 손목에 포승줄을 묶은 뒤 호송 순찰차로 연행합니다.', 0.05);
             soundManager.playTone(320, 0.25, 'sawtooth', 0.08);
-            showToast('🚨 경찰 체포 완료!', '수갑과 포승줄로 결박한 뒤 교도소 입소 절차를 시작합니다.');
         }
 
         function updateEscortAnimation(dt) {
@@ -2174,43 +2346,39 @@
             GameState.escortTimer += dt;
 
             if (GameState.escortStage === 1) {
-                const dur = 3.4;
+                // [1단계] 수갑 및 백색 X자 포승줄 결박 후 경찰관이 연행줄을 잡고 호송차로 연행
+                const dur = 3.8;
                 const rawT = Math.min(1, GameState.escortTimer / dur);
-                setEscortBarUI(
-                    '👮 [1/7] 현장 체포 · 수갑 및 포승줄 결박 연행',
-                    '가슴·허리·손목에 포승줄을 묶은 상태로 도로 위 호송 순찰차까지 연행합니다.',
-                    (0 + rawT) / 7
-                );
-                if (rawT < 0.26) {
+                if (rawT < 0.28) {
                     resetWalkingLimbs(player.mesh, true);
                     resetWalkingLimbs(escortOfficerMesh, false);
+                    escortOfficerMesh.rotation.y = lerpAngle(escortOfficerMesh.rotation.y, -Math.PI * 0.5, dt * 8);
                 } else {
-                    const walkT = easeInOutCubic((rawT - 0.26) / 0.74);
+                    const walkT = easeInOutCubic((rawT - 0.28) / 0.72);
                     player.mesh.position.lerpVectors(GameState.escortStartPos, GameState.escortTargetPos, walkT);
                     const walkYaw = Math.atan2(
                         GameState.escortTargetPos.x - GameState.escortStartPos.x,
                         GameState.escortTargetPos.z - GameState.escortStartPos.z
                     );
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, walkYaw, dt * 8);
-                    escortOfficerMesh.position.set(player.mesh.position.x + 1.0, 0, player.mesh.position.z - 0.2);
+                    escortOfficerMesh.position.set(player.mesh.position.x + 1.15, 0, player.mesh.position.z - 0.45);
                     escortOfficerMesh.rotation.y = lerpAngle(escortOfficerMesh.rotation.y, walkYaw, dt * 8);
                     animateWalkingLimbs(player.mesh, GameState.escortTimer, true);
                     animateWalkingLimbs(escortOfficerMesh, GameState.escortTimer, false);
                 }
+                updateEscortLeadRope(player.mesh, escortOfficerMesh, true);
+
                 if (rawT >= 1) {
                     resetWalkingLimbs(player.mesh, true);
                     resetWalkingLimbs(escortOfficerMesh, false);
+                    updateEscortLeadRope(player.mesh, escortOfficerMesh, false);
                     GameState.escortStage = 2;
                     GameState.escortTimer = 0;
                     player.mesh.visible = false;
                     escortOfficerMesh.visible = false;
                 }
             } else if (GameState.escortStage === 2) {
-                setEscortBarUI(
-                    '🚓 [2/7] 일반 도로 경로로 교도소 압송 중...',
-                    '교차로 도로망을 따라 네온 시티 교도소 정문 앞 도로 연석에 도착합니다.',
-                    (1 + Math.min(0.95, GameState.escortTimer / 4.5)) / 7
-                );
+                // [2단계] 호송 순찰차가 일반 교차로 도로망을 따라 교도소 정문 앞 연석까지 이송
                 if (GameState.escortWaypoints.length > 0) {
                     const wp = GameState.escortWaypoints[0];
                     const dx = wp.x - escortCruiser.mesh.position.x;
@@ -2235,36 +2403,35 @@
                     if (player.mesh.userData.handcuffs) player.mesh.userData.handcuffs.visible = true;
                     if (player.mesh.userData.bindingRope) player.mesh.userData.bindingRope.visible = true;
                     player.mesh.position.set(-200.6, 0, -165.5);
-                    prisonGuardMesh.position.set(-199.3, 0, -165.7);
+                    prisonGuardMesh.position.set(-199.3, 0, -165.9);
+                    updateEscortLeadRope(player.mesh, prisonGuardMesh, true);
                 }
             } else if (GameState.escortStage === 3) {
-                const dur = 4.2;
+                // [3단계] 신입 수용자 접수대: 포승줄·수갑 해제, 영치품 반납 및 전자 지문 날인
+                const dur = 5.2;
                 const rawT = Math.min(1, GameState.escortTimer / dur);
-                setEscortBarUI(
-                    '📋 [3/7] 교도관 인계 · 포승줄 해제 및 영치품 보관 (2048번)',
-                    '신입 입소 접수대에서 포승줄과 수갑을 풀고 소지품(선글라스)을 영치함에 반납합니다.',
-                    (2 + rawT) / 7
-                );
                 const path = [
                     new THREE.Vector3(-200.6, 0, -165.5),
                     new THREE.Vector3(-200.6, 0, -178.0),
-                    new THREE.Vector3(-213.0, 0, -181.6)
+                    new THREE.Vector3(-212.4, 0, -181.6)
                 ];
-                if (rawT < 0.62) {
-                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.62);
+                if (rawT < 0.42) {
+                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.42);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
-                    prisonGuardMesh.position.set(pos.x + 1.25, 0, pos.z + 0.35);
+                    prisonGuardMesh.position.set(pos.x + 1.25, 0, pos.z - 0.35);
                     prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, yaw, dt * 8);
                     animateWalkingLimbs(player.mesh, GameState.escortTimer, true);
                     animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
-                } else {
-                    player.mesh.position.set(-213.0, 0, -181.6);
+                    updateEscortLeadRope(player.mesh, prisonGuardMesh, true);
+                } else if (rawT < 0.68) {
+                    player.mesh.position.set(-212.4, 0, -181.6);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, Math.PI, dt * 8);
-                    prisonGuardMesh.position.set(-210.8, 0, -182.2);
+                    prisonGuardMesh.position.set(-210.5, 0, -182.2);
                     prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, Math.PI * 1.25, dt * 8);
                     resetWalkingLimbs(player.mesh, false);
                     resetWalkingLimbs(prisonGuardMesh, false);
+                    updateEscortLeadRope(player.mesh, prisonGuardMesh, false);
 
                     if (player.mesh.userData.bindingRope) player.mesh.userData.bindingRope.visible = false;
                     if (player.mesh.userData.handcuffs) player.mesh.userData.handcuffs.visible = false;
@@ -2273,83 +2440,48 @@
                         PrisonWorld.belongingsBoxMesh.visible = true;
                         soundManager.playTone(580, 0.14, 'sine', 0.06);
                     }
+                } else {
+                    player.mesh.position.lerp(new THREE.Vector3(-213.8, 0, -181.6), dt * 6);
+                    player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, Math.PI, dt * 8);
+                    if (player.mesh.userData.rightArm) {
+                        player.mesh.userData.rightArm.rotation.x = -0.82;
+                    }
+                    if (PrisonWorld.fingerprintPadMat) {
+                        PrisonWorld.fingerprintPadMat.color.setHex(0x38bdf8);
+                        PrisonWorld.fingerprintPadMat.emissiveIntensity = 1.15;
+                    }
                 }
                 if (rawT >= 1) {
+                    resetWalkingLimbs(player.mesh, false);
+                    if (PrisonWorld.fingerprintPadMat) {
+                        PrisonWorld.fingerprintPadMat.emissiveIntensity = 0.35;
+                    }
                     GameState.escortStage = 4;
                     GameState.escortTimer = 0;
                 }
             } else if (GameState.escortStage === 4) {
-                const dur = 4.2;
+                // [4단계] 문형 금속탐지기 보안검색 & 환복실 부스 이동 → 청색 수용자복·고무신 환복 → 관물 보급품 수령
+                const dur = 4.8;
                 const rawT = Math.min(1, GameState.escortTimer / dur);
-                setEscortBarUI(
-                    '📸 [4/7] 신장 측정 및 수용기록부 정면·측면 머그샷 촬영',
-                    '수용번호 [2048] 팻말을 들고 정면 및 우측면 수용기록 사진을 촬영합니다.',
-                    (3 + rawT) / 7
-                );
-                const path = [
-                    new THREE.Vector3(-213.0, 0, -181.6),
-                    new THREE.Vector3(-198.0, 0, -182.5),
-                    new THREE.Vector3(-186.0, 0, -185.3)
-                ];
-                if (rawT < 0.45) {
-                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.45);
-                    player.mesh.position.copy(pos);
-                    player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
-                    prisonGuardMesh.position.set(pos.x - 1.3, 0, pos.z + 0.6);
-                    prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, yaw, dt * 8);
-                    animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
-                    animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
-                } else if (rawT < 0.72) {
-                    player.mesh.position.set(-186.0, 0, -185.3);
-                    player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, 0, dt * 9);
-                    prisonGuardMesh.position.set(-187.4, 0, -182.0);
-                    prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, Math.PI * 0.85, dt * 8);
-                    resetWalkingLimbs(player.mesh, false);
-                    resetWalkingLimbs(prisonGuardMesh, false);
-                    if (player.mesh.userData.placard) player.mesh.userData.placard.visible = true;
-
-                    if (rawT > 0.60 && !GameState.mugshotTaken) {
-                        GameState.mugshotTaken = true;
-                        triggerCameraFlash();
-                        soundManager.playTone(880, 0.11, 'square', 0.08);
-                    }
-                } else {
-                    player.mesh.position.set(-186.0, 0, -185.3);
-                    player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, Math.PI * 0.5, dt * 9);
-                    if (rawT > 0.85 && !GameState.profileShotTaken) {
-                        GameState.profileShotTaken = true;
-                        triggerCameraFlash();
-                        soundManager.playTone(920, 0.11, 'square', 0.08);
-                    }
-                }
-                if (rawT >= 1) {
-                    if (player.mesh.userData.placard) player.mesh.userData.placard.visible = false;
-                    GameState.escortStage = 5;
-                    GameState.escortTimer = 0;
-                }
-            } else if (GameState.escortStage === 5) {
-                const dur = 4.2;
-                const rawT = Math.min(1, GameState.escortTimer / dur);
-                setEscortBarUI(
-                    '🔵 [5/7] 환복실 이동 · 대한민국 청색 수용자복 및 고무신 지급',
-                    '환복 부스에서 청색 수용자복(2048번)으로 갈아입고 관물 보급품을 수령합니다.',
-                    (4 + rawT) / 7
-                );
                 if (rawT < 0.38) {
                     const pathIn = [
-                        new THREE.Vector3(-186.0, 0, -185.3),
-                        new THREE.Vector3(-206.0, 0, -188.2),
-                        new THREE.Vector3(-215.5, 0, -191.2),
+                        new THREE.Vector3(-213.8, 0, -181.6),
+                        new THREE.Vector3(-200.0, 0, -194.2),
+                        new THREE.Vector3(-215.5, 0, -191.5),
                         new THREE.Vector3(-221.5, 0, -192.2)
                     ];
                     const { pos, yaw } = walkAlongSequence(pathIn, rawT / 0.38);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
-                    prisonGuardMesh.position.set(-214.2, 0, -191.0);
+                    prisonGuardMesh.position.set(-214.2, 0, -190.8);
                     prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, -Math.PI * 0.5, dt * 8);
                     animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
                     animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
-                } else if (rawT < 0.66) {
+
+                    if (rawT > 0.14 && PrisonWorld.detectorLedMat) {
+                        PrisonWorld.detectorLedMat.color.setHex(0x22c55e);
+                    }
+                } else if (rawT < 0.70) {
                     resetWalkingLimbs(player.mesh, false);
                     resetWalkingLimbs(prisonGuardMesh, false);
                     if (player.outfit !== 'PRISONER') {
@@ -2360,38 +2492,86 @@
                     if (player.mesh.userData.beddingKit) player.mesh.userData.beddingKit.visible = true;
                     const pathOut = [
                         new THREE.Vector3(-221.5, 0, -192.2),
-                        new THREE.Vector3(-215.5, 0, -191.2),
-                        new THREE.Vector3(-206.5, 0, -192.5)
+                        new THREE.Vector3(-213.0, 0, -189.0),
+                        new THREE.Vector3(-198.0, 0, -186.5)
                     ];
-                    const { pos, yaw } = walkAlongSequence(pathOut, (rawT - 0.66) / 0.34);
+                    const { pos, yaw } = walkAlongSequence(pathOut, (rawT - 0.70) / 0.30);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
                     animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
                 }
                 if (rawT >= 1) {
+                    GameState.escortStage = 5;
+                    GameState.escortTimer = 0;
+                }
+            } else if (GameState.escortStage === 5) {
+                // [5단계] 신장 측정 및 수용기록부 정면 · 좌측면 · 우측면 3방향 머그샷 촬영
+                const dur = 4.8;
+                const rawT = Math.min(1, GameState.escortTimer / dur);
+                if (rawT < 0.28) {
+                    const path = [
+                        new THREE.Vector3(-198.0, 0, -186.5),
+                        new THREE.Vector3(-186.0, 0, -185.3)
+                    ];
+                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.28);
+                    player.mesh.position.copy(pos);
+                    player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
+                    prisonGuardMesh.position.set(-187.4, 0, -182.0);
+                    prisonGuardMesh.rotation.y = lerpAngle(prisonGuardMesh.rotation.y, Math.PI * 0.85, dt * 8);
+                    animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
+                } else {
+                    player.mesh.position.set(-186.0, 0, -185.3);
+                    resetWalkingLimbs(player.mesh, false);
+                    if (player.mesh.userData.beddingKit) player.mesh.userData.beddingKit.visible = false;
+                    if (player.mesh.userData.placard) player.mesh.userData.placard.visible = true;
+
+                    if (rawT < 0.52) {
+                        player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, 0, dt * 10);
+                        if (rawT > 0.44 && !GameState.mugshotTaken) {
+                            GameState.mugshotTaken = true;
+                            triggerCameraFlash();
+                            soundManager.playTone(880, 0.11, 'square', 0.08);
+                        }
+                    } else if (rawT < 0.76) {
+                        player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, -Math.PI * 0.5, dt * 10);
+                        if (rawT > 0.68 && !GameState.leftProfileTaken) {
+                            GameState.leftProfileTaken = true;
+                            triggerCameraFlash();
+                            soundManager.playTone(900, 0.11, 'square', 0.08);
+                        }
+                    } else {
+                        player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, Math.PI * 0.5, dt * 10);
+                        if (rawT > 0.90 && !GameState.rightProfileTaken) {
+                            GameState.rightProfileTaken = true;
+                            triggerCameraFlash();
+                            soundManager.playTone(920, 0.11, 'square', 0.08);
+                        }
+                    }
+                }
+                if (rawT >= 1) {
+                    if (player.mesh.userData.placard) player.mesh.userData.placard.visible = false;
+                    if (player.mesh.userData.beddingKit) player.mesh.userData.beddingKit.visible = true;
                     GameState.escortStage = 6;
                     GameState.escortTimer = 0;
                 }
             } else if (GameState.escortStage === 6) {
-                const dur = 3.8;
+                // [6단계] 제1수용동 복도 3중 보안 철창 순차 개방 및 통과
+                const dur = 4.0;
                 const rawT = Math.min(1, GameState.escortTimer / dur);
-                setEscortBarUI(
-                    '📡 [6/7] 보안검색대 및 수용동 복도 3중 보안 철창 통과',
-                    '문형 금속탐지기를 지나 복도에 설치된 3겹의 보안 철창 게이트를 차례로 통과합니다.',
-                    (5 + rawT) / 7
-                );
-                const openT = easeInOutCubic(Math.min(1, rawT / 0.55));
+
                 PrisonWorld.corridorGates.forEach((cg, idx) => {
+                    const localOpen = easeInOutCubic(THREE.MathUtils.clamp((rawT - idx * 0.12) / 0.45, 0, 1));
                     const dir = idx % 2 === 0 ? 1 : -1;
-                    cg.position.x = THREE.MathUtils.lerp(-200, -200 + dir * 9.8, openT);
+                    cg.position.x = THREE.MathUtils.lerp(-200, -200 + dir * 9.8, localOpen);
                 });
+                const cellOpen = easeInOutCubic(THREE.MathUtils.clamp((rawT - 0.35) / 0.45, 0, 1));
                 if (PrisonWorld.gateMesh) {
-                    PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-200, -189.2, openT);
+                    PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-200, -189.2, cellOpen);
                 }
 
                 const path = [
-                    new THREE.Vector3(-206.5, 0, -192.5),
-                    new THREE.Vector3(-200.0, 0, -194.2),
+                    new THREE.Vector3(-186.0, 0, -185.3),
+                    new THREE.Vector3(-200.0, 0, -193.0),
                     new THREE.Vector3(-200.0, 0, -200.5),
                     new THREE.Vector3(-200.0, 0, -206.2)
                 ];
@@ -2403,28 +2583,21 @@
                 animateWalkingLimbs(player.mesh, GameState.escortTimer, false);
                 animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
 
-                if (rawT > 0.25 && PrisonWorld.detectorLedMat) {
-                    PrisonWorld.detectorLedMat.color.setHex(0x22c55e);
-                }
                 if (rawT >= 1) {
                     GameState.escortStage = 7;
                     GameState.escortTimer = 0;
                 }
             } else if (GameState.escortStage === 7) {
-                const dur = 3.8;
+                // [7단계] 제1수용동 102호 입실 · 침상 관물 정돈 및 단겹 방문 · 복도 3중 철창 시건
+                const dur = 4.2;
                 const rawT = Math.min(1, GameState.escortTimer / dur);
-                setEscortBarUI(
-                    '🔒 [7/7] 제1수용동 102호 입실 · 단겹 방문 및 복도 3중 철창 시건',
-                    '102호 감방에 입실한 뒤 단겹 감방 방문과 복도의 3중 보안 철창이 모두 잠깁니다.',
-                    (6 + rawT) / 7
-                );
                 const path = [
                     new THREE.Vector3(-200.0, 0, -206.2),
                     new THREE.Vector3(-200.0, 0, -210.5),
                     new THREE.Vector3(PrisonWorld.cellX, 0, PrisonWorld.cellZ)
                 ];
-                if (rawT < 0.56) {
-                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.56);
+                if (rawT < 0.48) {
+                    const { pos, yaw } = walkAlongSequence(path, rawT / 0.48);
                     player.mesh.position.copy(pos);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, yaw, dt * 8);
                     prisonGuardMesh.position.set(-196.4, 0, -206.4);
@@ -2433,12 +2606,13 @@
                     animateWalkingLimbs(prisonGuardMesh, GameState.escortTimer, false);
                 } else {
                     if (player.mesh.userData.beddingKit) player.mesh.userData.beddingKit.visible = false;
+                    if (PrisonWorld.cellBeddingMesh) PrisonWorld.cellBeddingMesh.visible = true;
                     player.mesh.position.set(PrisonWorld.cellX, 0, PrisonWorld.cellZ);
                     player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, 0, dt * 8);
                     resetWalkingLimbs(player.mesh, false);
                     resetWalkingLimbs(prisonGuardMesh, false);
 
-                    const closeT = easeInOutCubic((rawT - 0.56) / 0.44);
+                    const closeT = easeInOutCubic((rawT - 0.48) / 0.52);
                     if (PrisonWorld.gateMesh) {
                         PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-189.2, -200, closeT);
                     }
@@ -2454,10 +2628,8 @@
                     GameState.wantedLevel = 1;
                     updateWantedStarsUI();
                     prisonGuardMesh.visible = false;
-                    document.getElementById('escort-bar').style.display = 'none';
                     document.getElementById('jail-panel').style.display = 'block';
                     soundManager.playTone(140, 0.35, 'sawtooth', 0.1);
-                    showToast('🔒 교도소 수감 완료', '수용번호 2048번으로 제1수용동 102호에 수감되었습니다.');
                 }
             }
         }
@@ -2471,8 +2643,8 @@
             GameState.releaseTimer = 0;
 
             document.getElementById('jail-panel').style.display = 'none';
-            const escortBar = document.getElementById('escort-bar');
-            if (escortBar) escortBar.style.display = 'block';
+            const toastBox = document.getElementById('toast-box');
+            if (toastBox) toastBox.style.display = 'none';
 
             prisonGuardMesh.visible = true;
             prisonGuardMesh.position.set(-196.6, 0, -206.3);
@@ -2481,7 +2653,6 @@
             resetWalkingLimbs(player.mesh, false);
 
             soundManager.playTone(480, 0.2, 'triangle', 0.08);
-            showToast('🔓 형기 만료 출소 절차 개시!', '교도관의 안내에 따라 출소 수속을 밟고 교도소 밖으로 나갑니다.');
         }
 
         function updateReleaseAnimation(dt) {
@@ -2491,14 +2662,12 @@
             if (GameState.releaseStage === 1) {
                 const dur = 3.2;
                 const rawT = Math.min(1, GameState.releaseTimer / dur);
-                setEscortBarUI(
-                    '👮 [출소 1/5] 형기 만료 점호 및 102호 단겹 방문 개방',
-                    '교도관이 수용번호 2048번 만기 출소를 확인하고 단겹 감방 철창을 엽니다.',
-                    (0 + rawT) / 5
-                );
                 const openT = easeInOutCubic(Math.min(1, rawT / 0.7));
                 if (PrisonWorld.gateMesh) {
                     PrisonWorld.gateMesh.position.x = THREE.MathUtils.lerp(-200, -189.2, openT);
+                }
+                if (PrisonWorld.cellBeddingMesh && rawT > 0.35) {
+                    PrisonWorld.cellBeddingMesh.visible = false;
                 }
                 player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, 0, dt * 6);
                 if (rawT >= 1) {
@@ -2508,11 +2677,6 @@
             } else if (GameState.releaseStage === 2) {
                 const dur = 4.2;
                 const rawT = Math.min(1, GameState.releaseTimer / dur);
-                setEscortBarUI(
-                    '🚪 [출소 2/5] 제1수용동 복도 3중 보안 철창 통과',
-                    '복도에 설치된 3겹의 보안 철창 게이트가 차례로 열리며 수용동을 나옵니다.',
-                    (1 + rawT) / 5
-                );
                 const openT = easeInOutCubic(Math.min(1, rawT / 0.45));
                 PrisonWorld.corridorGates.forEach((cg, idx) => {
                     const dir = idx % 2 === 0 ? 1 : -1;
@@ -2540,11 +2704,6 @@
             } else if (GameState.releaseStage === 3) {
                 const dur = 4.2;
                 const rawT = Math.min(1, GameState.releaseTimer / dur);
-                setEscortBarUI(
-                    '👔 [출소 3/5] 환복실 사복 환복 및 청색 수용자복 반납',
-                    '환복 부스에서 청색 수용자복(2048번)을 반납하고 원래의 사복으로 갈아입습니다.',
-                    (2 + rawT) / 5
-                );
                 if (rawT < 0.36) {
                     const pathIn = [
                         new THREE.Vector3(-205.5, 0, -192.5),
@@ -2583,11 +2742,6 @@
             } else if (GameState.releaseStage === 4) {
                 const dur = 3.4;
                 const rawT = Math.min(1, GameState.releaseTimer / dur);
-                setEscortBarUI(
-                    '📦 [출소 4/5] 영치품 반환 및 만기 출소증 수령',
-                    '접수대에서 영치품(선글라스·소지품)을 돌려받고 출소 확인 절차를 마칩니다.',
-                    (3 + rawT) / 5
-                );
                 player.mesh.position.set(-213.0, 0, -182.2);
                 player.mesh.rotation.y = lerpAngle(player.mesh.rotation.y, Math.PI, dt * 8);
                 prisonGuardMesh.position.set(-210.4, 0, -181.5);
@@ -2609,11 +2763,6 @@
             } else if (GameState.releaseStage === 5) {
                 const dur = 4.2;
                 const rawT = Math.min(1, GameState.releaseTimer / dur);
-                setEscortBarUI(
-                    '🚶 [출소 5/5] 교도소 정문을 걸어 나와 바깥 도로로 출소 중...',
-                    '교도소 정문 보행자 통로를 직접 걸어 나와 바깥 도로 대기 차량 앞으로 이동합니다.',
-                    (4 + rawT) / 5
-                );
                 const pathOutGate = [
                     new THREE.Vector3(-213.0, 0, -182.2),
                     new THREE.Vector3(-200.5, 0, -178.0),
@@ -2634,11 +2783,25 @@
                     GameState.wantedLevel = 1;
                     GameState.arrestProgress = 0;
                     PoliceTactics.escalationTimer = 0;
+                    PoliceTactics.collisionSlowTimer = 0;
+
+                    // 출소 시 증원되었던 초과 경찰차를 초기 2대 수준으로 정리
+                    let keptCops = 0;
+                    for (let i = vehicles.length - 1; i >= 0; i--) {
+                        if (vehicles[i].isPolice) {
+                            if (keptCops < 2) {
+                                keptCops++;
+                            } else {
+                                scene.remove(vehicles[i].mesh);
+                                vehicles.splice(i, 1);
+                            }
+                        }
+                    }
+                    assignPoliceTacticalRoles();
                     updateWantedStarsUI();
                     GameState.policeGraceTimer = 10.0;
                     prisonGuardMesh.visible = false;
 
-                    // 교도소 정문 앞 도로 연석에 출소자 탑승용 스포츠카 배치
                     new Vehicle({
                         x: -200,
                         z: -159.5,
@@ -2649,9 +2812,8 @@
                         ownedByPlayer: true
                     });
 
-                    document.getElementById('escort-bar').style.display = 'none';
                     soundManager.playTone(660, 0.25, 'triangle', 0.08);
-                    showToast('🎉 만기 출소 완료! (수배 ★1 초기화)', '교도소 정문 밖으로 출소했습니다! 앞쪽 스포츠카에 [F] 키로 탑승하세요.');
+                    showToast('🎉 만기 출소 완료! (수배 ★1 초기화)', '앞쪽 대기 스포츠카에 [F] 키로 탑승해 다시 주행하세요.');
                 }
             }
         }
@@ -2670,21 +2832,21 @@
                 let lookTarget = new THREE.Vector3(pPos.x, 1.35, pPos.z);
 
                 if (GameState.escortStage === 1) {
-                    desiredCamPos.set(pPos.x - 4.4, 2.8, pPos.z + 4.8);
+                    desiredCamPos.set(pPos.x - 4.2, 2.7, pPos.z + 4.6);
                 } else if (GameState.escortStage === 2) {
                     const cPos = escortCruiser.mesh.position;
                     const cYaw = escortCruiser.mesh.rotation.y;
                     desiredCamPos.set(cPos.x - Math.sin(cYaw) * 11, 4.6, cPos.z - Math.cos(cYaw) * 11);
                     lookTarget.set(cPos.x, 1.4, cPos.z);
                 } else if (GameState.escortStage === 3) {
-                    desiredCamPos.set(-208.2, 2.5, -177.8);
-                    lookTarget.set(-213.0, 1.35, -183.5);
+                    desiredCamPos.set(-208.5, 2.5, -178.0);
+                    lookTarget.set(-213.2, 1.35, -183.6);
                 } else if (GameState.escortStage === 4) {
-                    desiredCamPos.set(-186.0, 1.85, -181.2);
-                    lookTarget.set(-186.0, 1.48, -185.6);
-                } else if (GameState.escortStage === 5) {
                     desiredCamPos.set(-211.2, 2.7, -186.8);
                     lookTarget.set(-218.5, 1.35, -192.0);
+                } else if (GameState.escortStage === 5) {
+                    desiredCamPos.set(-186.0, 1.85, -181.2);
+                    lookTarget.set(-186.0, 1.48, -185.6);
                 } else if (GameState.escortStage === 6) {
                     desiredCamPos.set(-196.8, 2.6, -192.8);
                     lookTarget.set(-200.0, 1.5, -203.5);
@@ -2794,6 +2956,10 @@
 
         function addWantedLevel(delta, title, desc) {
             GameState.wantedLevel = THREE.MathUtils.clamp(GameState.wantedLevel + delta, 1, 5);
+            const activeCops = vehicles.filter(v => v.isPolice && !v.isRoadblockUnit);
+            if (activeCops.length < 14 && GameState.policeGraceTimer <= 0) {
+                spawnPoliceUnit(GameState.wantedLevel >= 3 || activeCops.length >= 5);
+            }
             updateWantedStarsUI();
             assignPoliceTacticalRoles();
             soundManager.playTone(440 + GameState.wantedLevel * 60, 0.2, 'square', 0.06);
